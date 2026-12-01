@@ -400,6 +400,22 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 .aiv .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .aiv .act .btn{border-color:var(--ac)}
 .aiv.idea{border-style:dashed;border-top-style:dashed;background:rgba(255,255,255,.02)}
+/* ---- TODO-Button (links oben) und TODO-Rubrik ---- */
+main{padding-top:40px}
+.todo-btn{position:fixed;top:16px;left:14px;z-index:60;display:inline-block;color:var(--mu);text-decoration:none;font:700 12px/1 Sora,system-ui,sans-serif;letter-spacing:.14em}
+.todo-label{position:relative;z-index:1;display:block;padding:6px 12px;background:var(--row);border:1px solid var(--line);border-radius:10px;transition:color .2s,border-color .2s}
+.todo-badge{position:absolute;z-index:0;top:-8px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;border:2px solid var(--bg);box-sizing:content-box;display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:0;color:#101820;background:var(--bc,#5fd38d);transform:translate(2px,-2px);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.todo-btn:hover .todo-badge,.todo-btn:focus-visible .todo-badge{transform:translate(8px,-7px)}
+.todo-btn:hover .todo-label,.todo-btn:focus-visible .todo-label,.todo-btn.on .todo-label{color:var(--tx);border-color:var(--mu)}
+.todo-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.todo-badge,.todo-label{transition:none}}
+.td-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;background:var(--row);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:8px}
+.td-item .n{flex:none;min-width:22px;color:var(--ac);font-weight:700;font-variant-numeric:tabular-nums}
+.td-item input[type=checkbox]{margin-top:4px;flex:none}
+.td-item .t{flex:1;word-break:break-word}
+.td-item .m{display:block;margin-top:2px;color:var(--mu);font-size:12px}
+.td-item.done .t{text-decoration:line-through;opacity:.5}
+.td-item button{padding:0 8px;font-size:16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -421,6 +437,7 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
   <button id="gGo">Weiter</button>
  </div>
 </div>
+<a id="todoBtn" class="todo-btn" href="#todo" aria-label="TODO, 0 offen" title="TODO"><span id="todoBadge" class="todo-badge">0</span><span class="todo-label">TODO</span></a>
 <main>
 <header id="hdr" class="hide">
   <a class="btn" id="hBack" href="#gaming">Gaming</a>
@@ -476,6 +493,22 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
   <p class="note" style="margin-top:0">Jeder Style ist ein eigenes Paket (ZIP). Lade das Paket in einen neuen Chat hoch und schick die Startnachricht dazu.</p>
   <div id="aivGrid" class="aiv-grid"></div>
   <p class="note">Die ZIP-Dateien liegen nur im Speicher dieses Browsers, nicht im Repository, und sind deshalb für andere nicht abrufbar. Das gilt pro Browser und pro Web-Adresse: Auf einem anderen Gerät oder nach dem Löschen der Browserdaten wählst du die Datei einfach noch einmal aus. In die Sicherung (Export) sind sie nicht eingebaut.</p>
+</section>
+
+<!-- ============ BEREICH TODO (Verbesserungen für die Website; Claudes Todos stehen in CLAUDE_TODOS im Skript) ============ -->
+<section id="vTodo" class="hide">
+  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>TODO</h2></div>
+  <p class="note" style="margin-top:0">Verbesserungen an der Website, die Claude für nötig, wichtig oder gut hält, in der Reihenfolge der Dringlichkeit. Neue Funktions-Ideen stehen dagegen im Notepad unter „Claudes Ideen“.</p>
+  <div id="tdSum" class="cards"></div>
+  <div class="pr" style="margin-bottom:16px">
+    <form id="tdForm" class="prow" autocomplete="off">
+      <label style="flex:1;min-width:220px">Eigenes Todo<input id="tdText" type="text" maxlength="200" required placeholder="z. B. Kalender: Geburtstage eintragen" style="width:100%"></label>
+      <label>Dringlichkeit<select id="tdPrio" style="background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font:inherit"><option value="n">Nötig</option><option value="w" selected>Wichtig</option><option value="g">Gut</option></select></label>
+      <button>Hinzufügen</button>
+    </form>
+    <label style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;color:var(--tx);font-size:14px"><input type="checkbox" id="tdHide"> Erledigte ausblenden</label>
+  </div>
+  <div id="tdList"></div>
 </section>
 
 <!-- ============ BEREICH SICHERUNG (Export / Import) ============ -->
@@ -1358,10 +1391,10 @@ async function loadProfile(){
 function setMe(name){
   $("me").innerHTML = name ? `<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(name)}/48" onerror="this.remove()">${name}` : "Profil";
 }
-const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
+const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",todo:"vTodo",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
 let CUR_ROUTE="home";
 const OLD_ROUTES={start:"skyblock",bazaar:"skyblock/bazaar",minions:"skyblock/minions",profil:"skyblock/profil"};
-const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
+const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",todo:"TODO",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
 function view(v){
   v=OLD_ROUTES[v]||v; if(!ROUTES[v]) v="home";
   CUR_ROUTE=v;
@@ -1374,6 +1407,8 @@ function view(v){
   document.title=TITLES[v]+(v==="home"?"":" | Die Website");
   window.scrollTo(0,0);
   if(v==="skyblock/minions"&&!MIN&&typeof loadMinions==="function") loadMinions();
+  $("todoBtn").classList.toggle("on",v==="todo");
+  if(v==="todo"&&typeof todoRender==="function") todoRender();
   if(v==="kalender"&&typeof calRender==="function") calRender();
   if(v==="home"&&typeof homeTodayRender==="function") homeTodayRender();
   if(v==="sicherung"&&typeof bkLastShow==="function") bkLastShow();
@@ -1549,7 +1584,7 @@ $("mReload").onclick=()=>loadMinions();
 
 /* ---------- Sicherung: Export / Import ---------- */
 // Alle Speicher-Schlüssel der Website. Neue Bereiche mit eigenem Schlüssel hier eintragen, sonst fehlen sie in der Sicherung.
-const BK_KEYS=["notes_v1","claude_ideas_done","seed_chats_ideen","cal_v1","cal_hol","hist","nwdaily","orders","tagesgeld_hopping_v1","today_strip_v1","gym_samples_v1","gym_settings_v1","mcname","uuid","lastpid"];   // „hkey“ (API-Key) nur auf Wunsch
+const BK_KEYS=["notes_v1","claude_ideas_done","seed_chats_ideen","cal_v1","cal_hol","hist","nwdaily","orders","tagesgeld_hopping_v1","today_strip_v1","gym_samples_v1","gym_settings_v1","todo_done_v1","todos_own_v1","mcname","uuid","lastpid"];   // „hkey“ (API-Key) nur auf Wunsch
 function bkLastShow(){ const t=+store.get("last_backup"); $("bkLast").textContent=t?"Letzte Sicherung: "+new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Noch keine Sicherung erstellt."; }
 $("bkExport").onclick=()=>{
   const keys=BK_KEYS.concat($("bkKey").checked?["hkey"]:[]), data={};
@@ -1561,7 +1596,7 @@ $("bkExport").onclick=()=>{
   store.set("last_backup",String(Date.now())); bkLastShow();
 };
 function bkMerge(cur,inc,key){
-  if(!["notes_v1","cal_v1","hist","tagesgeld_hopping_v1","orders","nwdaily","claude_ideas_done","gym_samples_v1"].includes(key)) return cur;   // einfache Werte und Einstellungen: vorhandene behalten
+  if(!["notes_v1","cal_v1","hist","tagesgeld_hopping_v1","orders","nwdaily","claude_ideas_done","gym_samples_v1","todo_done_v1","todos_own_v1"].includes(key)) return cur;   // einfache Werte und Einstellungen: vorhandene behalten
   const j=t=>{ try{ return JSON.parse(t); }catch(e){ return null; } };
   const c=j(cur), i=j(inc); if(c===null||typeof c!=="object") return inc; if(i===null||typeof i!=="object") return cur;
   if(key==="notes_v1"){
@@ -1590,6 +1625,8 @@ function bkMerge(cur,inc,key){
     const m=new Map((c.s||[]).map(x=>[x[0],x])); (i.s||[]).forEach(x=>{ if(!m.has(x[0])) m.set(x[0],x); });
     return JSON.stringify({s:[...m.values()].sort((a,b)=>a[0]-b[0])});
   }
+  if(key==="todo_done_v1"){ const out=Object.assign({},i,c); Object.keys(i).forEach(k=>{ if(i[k]) out[k]=true; }); return JSON.stringify(out); }
+  if(key==="todos_own_v1" && Array.isArray(c) && Array.isArray(i)){ const m=new Map(c.map(o=>[o.id,o])); i.forEach(o=>{ if(o&&o.id&&!m.has(o.id)) m.set(o.id,o); }); return JSON.stringify([...m.values()]); }
   if(key==="nwdaily") return JSON.stringify(Object.assign({},i,c));
   if(key==="claude_ideas_done"){ const out=Object.assign({},i,c); Object.keys(i).forEach(k=>{ if(i[k]) out[k]=true; }); return JSON.stringify(out); }
   return cur;   // einfache Werte und Einstellungen: vorhandene behalten
@@ -1894,11 +1931,70 @@ try{ (()=>{
   draw(); loadAll();
 })(); }catch(e){ console.error("Fehler im Bereich AI-Video",e); }
 
+/* ---------- TODO: Button, Zahl und Rubrik ---------- */
+try{ (()=>{
+  /* Claudes Todos: Verbesserungen an der Website (keine neuen Funktionen, die kommen als Ideen ins Notepad).
+     Bei jedem Auftrag hier anhängen: ["eindeutige-id","JJJJ-MM-TT","n|w|g","Text"]  (n = nötig, w = wichtig, g = gut) */
+  const CLAUDE_TODOS=[
+    ["t001","2026-12-02","w","Hypixel-API-Key: Bei Fehlern läuft die Abfrage über öffentliche Proxys (corsproxy.io). Besser einen eigenen kleinen Proxy nutzen (z. B. einen Cloudflare Worker), damit der Key nicht über Fremddienste geht. Bis dahin nur einen Entwicklungs-Key verwenden und ihn regelmäßig erneuern."],
+    ["t002","2026-12-02","w","Hintergrund-Abrufe begrenzen: Der Bazaar wird alle 30 Sekunden und Mayor und Bingo alle 5 Minuten geladen, auch auf der Startseite, im Gym oder Kalender. Nur im SkyBlock-Bereich laden, das spart Datenverkehr und Proxy-Anfragen."],
+    ["t003","2026-12-02","w","Icon-Datei später laden: Die 1,6 MB große furfsky-icons.js wird bei jedem Öffnen geladen, auch wenn du SkyBlock gar nicht aufrufst. Erst beim Betreten des SkyBlock-Bereichs nachladen, dann startet die Seite deutlich schneller."],
+    ["t004","2026-12-02","g","Favicon ergänzen: Die Seite hat kein Tab-Symbol, im Browser-Tab und in den Lesezeichen steht nur ein leeres Standard-Icon."],
+    ["t005","2026-12-02","g","Notepad: Erledigte Ideen in „Claudes Ideen“ einklappen oder nach unten sortieren. Die Liste ist inzwischen lang und die offenen Ideen gehen darin unter."],
+    ["t006","2026-12-02","g","Aufräumen: Die alte Funktion homeTodayRender im Kalender-Block wird weiter unten komplett überschrieben und ist toter Code. Entfernen, damit die Datei übersichtlicher bleibt."]
+  ];
+  const PR={n:{l:"Nötig",c:"#e5736b",o:0},w:{l:"Wichtig",c:"#e9b44c",o:1},g:{l:"Gut",c:"#5fd38d",o:2}};
+  let DONE={}, OWN=[];
+  try{ DONE=JSON.parse(store.get("todo_done_v1")||"{}")||{}; }catch(e){}
+  try{ const o=JSON.parse(store.get("todos_own_v1")||"[]"); OWN=Array.isArray(o)?o:[]; }catch(e){}
+  const save=()=>{ store.set("todo_done_v1",JSON.stringify(DONE)); store.set("todos_own_v1",JSON.stringify(OWN)); };
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fd=d=>d?d.slice(8,10)+"."+d.slice(5,7)+".":"";
+  const all=()=>CLAUDE_TODOS.map(([id,date,pr,text])=>({id,date,pr,text,own:false,done:!!DONE[id]}))
+    .concat(OWN.filter(o=>o&&o.id&&PR[o.pr]).map(o=>({id:o.id,date:o.date||"",pr:o.pr,text:String(o.text||""),own:true,done:!!o.done})))
+    .map((x,i)=>({...x,i})).sort((a,b)=>PR[a.pr].o-PR[b.pr].o||a.i-b.i);
+  const openCount=()=>all().filter(x=>!x.done).length;
+  function badge(){
+    const n=openCount(), b=document.getElementById("todoBadge"), btn=document.getElementById("todoBtn"); if(!b) return;
+    b.textContent=n>99?"99+":String(n);
+    b.style.setProperty("--bc",n===0?"#5fd38d":n<=3?"#e9b44c":"#e5736b");
+    btn.setAttribute("aria-label","TODO, "+n+" offen"); btn.title="TODO, "+n+" offen";
+  }
+  function render(){
+    badge();
+    const list=document.getElementById("tdList"); if(!list) return;
+    const items=all(), open=items.filter(x=>!x.done), hide=document.getElementById("tdHide").checked;
+    document.getElementById("tdSum").innerHTML=
+      `<div class="card" style="border-top:3px solid ${open.length===0?"#5fd38d":open.length<=3?"#e9b44c":"#e5736b"}"><div class="k">Offen</div><div class="big">${open.length}</div></div>
+       <div class="card" style="border-top:3px solid var(--gain)"><div class="k">Erledigt</div><div class="big">${items.length-open.length}</div></div>
+       <div class="card" style="border-top:3px solid #6cc3ff"><div class="k">Von dir eingetragen</div><div class="big">${items.filter(x=>x.own).length}</div></div>`;
+    let n=0, html="";
+    for(const k of ["n","w","g"]){
+      const grp=items.filter(x=>x.pr===k&&(!hide||!x.done)); if(!grp.length) continue;
+      html+=`<h3 class="sechd" style="--ac:${PR[k].c}">${PR[k].l}</h3>`+grp.map(x=>`<div class="td-item${x.done?" done":""}" style="--ac:${PR[k].c}"><span class="n">${x.done?"✓":++n+"."}</span><input type="checkbox" data-id="${esc(x.id)}" ${x.done?"checked":""} aria-label="Erledigt"><span class="t">${esc(x.text)}<span class="m">${x.own?"Von dir":"Von Claude"}${x.date?" · "+fd(x.date):""}</span></span>${x.own?`<button type="button" data-del="${esc(x.id)}" aria-label="Todo löschen">×</button>`:""}</div>`).join("");
+    }
+    list.innerHTML=html||'<div class="perk">'+(items.length?"Alles erledigt.":"Noch keine Todos.")+'</div>';
+  }
+  window.todoRender=render;
+  const form=document.getElementById("tdForm");
+  if(form){
+    form.addEventListener("submit",e=>{ e.preventDefault(); const t=document.getElementById("tdText").value.trim(); if(!t) return;
+      OWN.push({id:"own-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:t,pr:document.getElementById("tdPrio").value,date:ymd(new Date()),done:false});
+      save(); document.getElementById("tdText").value=""; render(); });
+    document.getElementById("tdHide").addEventListener("change",render);
+    document.getElementById("tdList").addEventListener("change",e=>{ const id=e.target.dataset&&e.target.dataset.id; if(!id) return;
+      const o=OWN.find(x=>x.id===id); if(o) o.done=e.target.checked; else DONE[id]=e.target.checked; save(); render(); });
+    document.getElementById("tdList").addEventListener("click",e=>{ const id=e.target.dataset&&e.target.dataset.del; if(!id) return;
+      if(!confirm("Dieses Todo löschen?")) return; OWN=OWN.filter(x=>x.id!==id); save(); render(); });
+  }
+  render();
+})(); }catch(e){ console.error("Fehler im Bereich TODO",e); }
+
 /* ---------- KI-Generatoren: Start-Prompt ---------- */
 const KI_BASE=[
 "Du hilfst mir bei einer Ein-Datei-Website (die-website.html; daneben liegt furfsky-icons.js, die du nicht ändern oder ausgeben sollst). Bitte halte dich strikt an diese Regeln:",
 "",
-"1. Ändere NICHTS an bestehenden Bereichen. Tabu sind: Hypixel SkyBlock (die Abschnitte #vStart, #vFlips, #vMinions, #vProfile), das Notepad (#vNotes), die KI-Seite (#vKi), der Tagescheck (#gate), die Kopfzeile (#hdr) sowie die Funktionen für Routing, Datenabruf und Speicherung. Die Hauptfunktionen pflegt eine andere KI (Claude).",
+"1. Ändere NICHTS an bestehenden Bereichen. Tabu sind: Hypixel SkyBlock (die Abschnitte #vStart, #vFlips, #vMinions, #vProfile), das Notepad (#vNotes), die KI-Seite (#vKi), die TODO-Rubrik und ihr Button (#vTodo, #todoBtn), der Tagescheck (#gate), die Kopfzeile (#hdr) sowie die Funktionen für Routing, Datenabruf und Speicherung. Die Hauptfunktionen pflegt eine andere KI (Claude).",
 "2. Ergänze nur einen NEUEN Bereich: ein neues <section id=\"v…\" class=\"hide\"> mit eigener Kopfzeile (ein Link „Die Website“ nach #home), einen Eintrag in ROUTES und TITLES im Skript und eine Kachel in der Leiste auf der Startseite (#vHome, ersetze dort bei Bedarf eine „Idee“-Kachel).",
 "3. Stil: dunkles Design wie die Startseite, ohne Minecraft-Look (der gilt nur für SkyBlock). Speichere Daten im Browser mit store.get und store.set unter einem eigenen Schlüsselnamen (z. B. \"gym_v1\"). Verwende keine externen Bibliotheken oder Server.",
 "4. Gib mir am Ende die KOMPLETTE geänderte Datei zurück, nicht nur Teile, und liste kurz auf, was du ergänzt hast.",
@@ -1957,7 +2053,8 @@ const CLAUDE_IDEAS=[
  ["i034","2026-12-02","AI-Video-Creator: sobald du die Details nennst, zuerst klären, welche Video-KI (Dienst und Schnittstelle) genutzt wird, weil davon Kosten und Aufbau abhängen."],
  ["i035","2026-12-02","Heute-Leiste und Pinnwand: Kacheln per Klick umsortieren und die Anordnung speichern."],
  ["i036","2026-12-02","AI-Video-Creator: pro Style eine Produktionsliste (Thema, Status, Datum), damit du siehst, welche Videos schon fertig sind."],
- ["i037","2026-12-02","AI-Video-Creator: die gespeicherten ZIPs in die Sicherung (Export/Import) aufnehmen, damit sie beim Gerätewechsel mitkommen."]
+ ["i037","2026-12-02","AI-Video-Creator: die gespeicherten ZIPs in die Sicherung (Export/Import) aufnehmen, damit sie beim Gerätewechsel mitkommen."],
+ ["i038","2026-12-02","TODO-Rubrik: eigene Todos mit Fälligkeitsdatum, die dann auch im Kalender und in der Heute-Leiste erscheinen."]
 ];
 let IDEA_DONE={}; try{ IDEA_DONE=JSON.parse(store.get("claude_ideas_done")||"{}"); }catch(e){}
 const ideasOpen=()=>CLAUDE_IDEAS.filter(i=>!IDEA_DONE[i[0]]).length;
