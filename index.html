@@ -384,6 +384,12 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 .gy-concept h4{margin:0 0 6px}
 .gy-concept p{margin:0;color:var(--mu);font-size:14px}
 .gy-concept .badge{float:right;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mu)}
+/* ---- Gaming: kleinere Pinnwand, gleiche Kachel-Optik wie auf der Startseite ---- */
+@media(min-width:821px){.board.small{height:380px}}
+#vGaming .board .tile{box-shadow:0 12px 26px rgba(0,0,0,.22);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+#vGaming .board .tile b{font-size:19px;letter-spacing:-.2px}
+#vGaming .board .tile span:not(.badge){font-size:14px;line-height:1.45}
+#vGaming .board .tile:hover{box-shadow:0 16px 30px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -415,7 +421,7 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 </div>
 <main>
 <header id="hdr" class="hide">
-  <a class="btn" id="hBack" href="#home">Die Website</a>
+  <a class="btn" id="hBack" href="#gaming">Gaming</a>
   <a class="hub" id="hHub" href="#skyblock">Hub</a>
   <button id="me" aria-label="Mein SkyBlock-Profil">Profil</button>
 </header>
@@ -441,15 +447,31 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
     <div class="today-settings-footer"><span class="mu">Wird lokal in diesem Browser gespeichert.</span><button id="todaySettingsReset" type="button" class="today-reset">Zurücksetzen</button></div>
   </div>
   <nav class="board" aria-label="Bereiche">
-    <a class="tile" href="#skyblock" style="--ac:#5fd38d;--paper:#c9eccf;--x:6%;--y:5%;--r:-3deg"><b>Hypixel SkyBlock</b><span>Bazaar-Flips, Minions, Profil und Infos zum Spiel.</span></a>
+    <a class="tile" href="#gaming" style="--ac:#5fd38d;--paper:#c9eccf;--x:6%;--y:5%;--r:-3deg"><b>Gaming</b><span>Alles rund ums Zocken, zum Start Hypixel SkyBlock.</span></a>
     <a class="tile" href="#notepad" style="--ac:#e9c46a;--paper:#fff3a3;--x:38%;--y:2%;--r:2.5deg"><b>Notepad</b><span>Notizen, die sich automatisch speichern.</span></a>
     <a class="tile" href="#ki" style="--ac:#3fd0c9;--paper:#c4efeb;--x:70%;--y:8%;--r:-2deg"><b>KI-Generatoren</b><span>Links zu den KIs und ein Prompt, damit sie nichts kaputt machen.</span></a>
     <a class="tile" href="#gym" style="--ac:#e5736b;--paper:#f7c4bf;--x:16%;--y:41%;--r:4deg"><b>Gym</b><span>Auslastung im Fitness First Industriehof und Trainingskonzepte.</span></a>
     <a class="tile" href="#kalender" style="--ac:#6cc3ff;--paper:#c6dff7;--x:50%;--y:44%;--r:-4deg"><b>Kalender</b><span>Termine eintragen, heute groß im Blick.</span></a>
+    <a class="tile" href="#ai-video" style="--ac:#b58cff;--paper:#e3d6fb;--x:77%;--y:38%;--r:2deg"><span class="badge">Neu</span><b>AI-Video-Creator</b><span>Videos mit KI erstellen. Details folgen.</span></a>
     <div class="tile soon" style="--ac:#ff9f6b;--paper:#ffdcb8;--x:7%;--y:73%;--r:-2deg"><span class="badge">Idee</span><b>Essen</b><span>Pläne und Rezepte.</span></div>
     <a class="tile" href="#tagesgeld" style="--ac:#63c8b2;--paper:#c7eee4;--x:40%;--y:76%;--r:3deg"><span class="badge">Neu</span><b>Tagesgeld Hopping</b><span>Sichere Angebote vergleichen und Zinswechsel planen.</span></a>
     <a class="tile" href="#sicherung" style="--ac:#8fb3c7;--paper:#d5dde3;--x:72%;--y:68%;--r:-3deg"><b>Sicherung</b><span>Notizen, Kalender und Verlauf exportieren und importieren.</span></a>
   </nav>
+</section>
+
+<!-- ============ BEREICH GAMING (Pinnwand der Spiele-Rubriken) ============ -->
+<section id="vGaming" class="hide">
+  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>Gaming</h2></div>
+  <nav class="board small" aria-label="Gaming-Bereiche">
+    <a class="tile" href="#skyblock" style="--ac:#5fd38d;--paper:#c9eccf;--x:8%;--y:12%;--r:-3deg"><b>Hypixel SkyBlock</b><span>Bazaar-Flips, Minions, Profil und Infos zum Spiel.</span></a>
+    <div class="tile soon" style="--ac:#ff9f6b;--paper:#ffdcb8;--x:42%;--y:30%;--r:3deg"><span class="badge">Idee</span><b>Weitere Spiele</b><span>Platz für neue Gaming-Rubriken.</span></div>
+  </nav>
+</section>
+
+<!-- ============ BEREICH AI-VIDEO-CREATOR (Platzhalter, Details folgen) ============ -->
+<section id="vAiVideo" class="hide">
+  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>AI-Video-Creator</h2></div>
+  <div class="hero" style="--tex:var(--t-stone)"><h2>AI-Video-Creator</h2><p>Hier entsteht die neue Rubrik. Die Details folgen.</p></div>
 </section>
 
 <!-- ============ BEREICH SICHERUNG (Export / Import) ============ -->
@@ -1370,10 +1392,10 @@ async function loadProfile(){
 function setMe(name){
   $("me").innerHTML = name ? `<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(name)}/48" onerror="this.remove()">${name}` : "Profil";
 }
-const ROUTES={home:"vHome",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
+const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
 let CUR_ROUTE="home";
 const OLD_ROUTES={start:"skyblock",bazaar:"skyblock/bazaar",minions:"skyblock/minions",profil:"skyblock/profil"};
-const TITLES={home:"Die Website",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
+const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
 function view(v){
   v=OLD_ROUTES[v]||v; if(!ROUTES[v]) v="home";
   CUR_ROUTE=v;
@@ -1901,7 +1923,10 @@ const CLAUDE_IDEAS=[
  ["i029","2026-10-29","Gym: Heatmap (Wochentag mal Uhrzeit) für den schnellen Überblick, wann viel los ist."],
  ["i030","2026-10-29","Gym: Hinweis, sobald die Auslastung unter eine Schwelle fällt, z. B. unter 30 %."],
  ["i031","2026-10-29","Gym: Trainings-Log und Splits als nächster Schritt, mit Fortschrittsdiagramm wie beim Geld-Verlauf."],
- ["i032","2026-10-29","Gym: Die Messdatei wird mit der Zeit groß, später ältere Messungen zu Tageswerten zusammenfassen."]
+ ["i032","2026-10-29","Gym: Die Messdatei wird mit der Zeit groß, später ältere Messungen zu Tageswerten zusammenfassen."],
+ ["i033","2026-12-02","Gaming: Die Gaming-Pinnwand ist für weitere Spiele gedacht, z. B. Fortnite-Routen oder Minecraft-Mod-Probleme als eigene Kacheln."],
+ ["i034","2026-12-02","AI-Video-Creator: sobald du die Details nennst, zuerst klären, welche Video-KI (Dienst und Schnittstelle) genutzt wird, weil davon Kosten und Aufbau abhängen."],
+ ["i035","2026-12-02","Heute-Leiste und Pinnwand: Kacheln per Klick umsortieren und die Anordnung speichern."]
 ];
 let IDEA_DONE={}; try{ IDEA_DONE=JSON.parse(store.get("claude_ideas_done")||"{}"); }catch(e){}
 const ideasOpen=()=>CLAUDE_IDEAS.filter(i=>!IDEA_DONE[i[0]]).length;
