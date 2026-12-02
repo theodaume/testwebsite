@@ -498,17 +498,16 @@ main{padding-top:40px}
 <!-- ============ BEREICH TODO (Verbesserungen für die Website; Claudes Todos stehen in CLAUDE_TODOS im Skript) ============ -->
 <section id="vTodo" class="hide">
   <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>TODO</h2></div>
-  <p class="note" style="margin-top:0">Verbesserungen an der Website, die Claude für nötig, wichtig oder gut hält, in der Reihenfolge der Dringlichkeit. Neue Funktions-Ideen stehen dagegen im Notepad unter „Claudes Ideen“.</p>
   <div id="tdSum" class="cards"></div>
-  <div class="pr" style="margin-bottom:16px">
+  <label style="flex-direction:row;align-items:center;gap:8px;margin-bottom:12px;color:var(--tx);font-size:14px"><input type="checkbox" id="tdHide"> Erledigte ausblenden</label>
+  <div id="tdList"></div>
+  <div class="pr" style="margin-top:20px">
     <form id="tdForm" class="prow" autocomplete="off">
-      <label style="flex:1;min-width:220px">Eigenes Todo<input id="tdText" type="text" maxlength="200" required placeholder="z. B. Kalender: Geburtstage eintragen" style="width:100%"></label>
+      <label style="flex:1;min-width:220px">Eigenes Todo hinzufügen<input id="tdText" type="text" maxlength="200" required placeholder="z. B. Kalender: Geburtstage eintragen" style="width:100%"></label>
       <label>Dringlichkeit<select id="tdPrio" style="background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font:inherit"><option value="n">Nötig</option><option value="w" selected>Wichtig</option><option value="g">Gut</option></select></label>
       <button>Hinzufügen</button>
     </form>
-    <label style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;color:var(--tx);font-size:14px"><input type="checkbox" id="tdHide"> Erledigte ausblenden</label>
   </div>
-  <div id="tdList"></div>
 </section>
 
 <!-- ============ BEREICH SICHERUNG (Export / Import) ============ -->
