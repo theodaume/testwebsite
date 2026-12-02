@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Die Website</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101820'/%3E%3Crect x='7' y='7' width='18' height='18' rx='3' fill='%23e9b44c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
 <style>
 :root{--t-redstone:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/redstone_block.png);--t-lapis:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/lapis_block.png);--t-gold:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/gold_block.png);--t-diamond:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/diamond_block.png);--t-amethyst:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/amethyst_block.png);--t-emerald:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/emerald_block.png);--t-copper:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/copper_block.png);--t-stone:url(https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/blocks/stone_bricks.png);--bg:#101820;--row:#17222d;--line:#243342;--tx:#e7ecef;--mu:#8a99a6;--gain:#5fd38d;--gold:#e9b44c;--bad:#e5736b}
@@ -278,6 +279,8 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 .paper .ideas label{display:flex;gap:10px;align-items:flex-start;color:#1d2b4f;font-size:inherit}
 .paper .ideas label input{margin-top:9px;flex:none;width:16px;height:16px}
 .paper .ideas label.done span{text-decoration:line-through;opacity:.5}
+.paper .ideas details{margin:6px 0 0}
+.paper .ideas summary{cursor:pointer;font:600 13px/32px system-ui,sans-serif;color:#6a6a8a}
 .paper .ideas small{font:12px/32px system-ui,sans-serif;color:#6a6a8a;margin-right:6px}
 .np-item.claude{background:#bfe3ff;border-color:#7fb3dd;color:#12304a}
 .np-item.claude span{color:#35607f}
@@ -896,7 +899,6 @@ jobs:
 </section>
 </main>
 
-<script src="furfsky-icons.js" onerror="void 0"></script>
 <script>
 const $ = id => document.getElementById(id);
 const PROXIES = [u=>u, u=>"https://corsproxy.io/?url="+encodeURIComponent(u), u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)];
@@ -919,6 +921,18 @@ const store = {get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""
 const CDN = "https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/";
 const LEGACY = {SULPHUR:"gunpowder",INK_SACK:"ink_sac",RAW_FISH:"cod",RAW_CHICKEN:"chicken",PORK:"porkchop",RAW_BEEF:"beef",CARROT_ITEM:"carrot",POTATO_ITEM:"potato",MELON:"melon_slice",NETHER_STALK:"nether_wart",LOG:"oak_log",LOG_2:"acacia_log",EYE_OF_ENDER:"ender_eye",SNOW_BALL:"snowball",SKULL_ITEM:"player_head",WOOD:"oak_planks",SEEDS:"wheat_seeds",CLAY_BALL:"clay_ball",EXP_BOTTLE:"experience_bottle",WATER_LILY:"lily_pad",DOUBLE_PLANT:"sunflower",STAINED_CLAY:"white_terracotta",ENDER_STONE:"end_stone",MUSHROOM_COLLECTION:"red_mushroom",RED_ROSE:"poppy",YELLOW_FLOWER:"dandelion"};
 let ITEMS = {};
+/* Die große Icon-Datei (furfsky-icons.js, 1,6 MB) wird erst beim Betreten von SkyBlock nachgeladen */
+let ICONS_P=null;
+function loadIcons(){
+  if(ICONS_P) return ICONS_P;
+  ICONS_P=new Promise(res=>{
+    const sc=document.createElement("script"); sc.src="furfsky-icons.js";
+    sc.onload=()=>res(true); sc.onerror=()=>res(false);
+    document.head.appendChild(sc);
+  });
+  ICONS_P.then(ok=>{ if(ok&&rows.length){ try{ render(); updateGlance(); if(MIN) renderMinions(); }catch(e){} } });   // nur nötig, wenn die Daten schneller da waren als die Icons
+  return ICONS_P;
+}
 function headUrl(skin){
   try{ return JSON.parse(atob(skin)).textures.SKIN.url.replace("http://","https://"); }catch(e){ return ""; }
 }
@@ -1394,6 +1408,32 @@ const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",todo:"vTodo",g
 let CUR_ROUTE="home";
 const OLD_ROUTES={start:"skyblock",bazaar:"skyblock/bazaar",minions:"skyblock/minions",profil:"skyblock/profil"};
 const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",todo:"TODO",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
+/* ---------- SkyBlock-Abfragen: starten erst beim Betreten des SkyBlock-Bereichs und ruhen außerhalb ---------- */
+const SB={started:false,timers:[],t:{load:0,info:0}};
+function profileSettled(){ if(PROFILE_SETTLED) return; PROFILE_SETTLED=true; if(typeof gateRefresh==="function") gateRefresh(); }
+function sbEnter(){
+  const now=Date.now();
+  if(!SB.started){
+    SB.started=true; SB.t.load=SB.t.info=now;
+    const ic=loadIcons();
+    Promise.race([ic,new Promise(r=>setTimeout(r,4000))]).then(()=>load());   // Bazaar erst, wenn die Icons da sind (höchstens 4 s warten)
+    loadItems(); loadInfo();
+    loadProfile().catch(()=>{}).then(profileSettled);
+    setTimeout(profileSettled,8000);
+    keyCheckStart();
+  }
+  if(!SB.timers.length){
+    if(now-SB.t.load>=30000){ SB.t.load=now; load(); }
+    if(now-SB.t.info>=300000){ SB.t.info=now; loadInfo(); }
+    tick();
+    SB.timers=[
+      setInterval(tick,1000),
+      setInterval(()=>{ if(!document.hidden){ SB.t.load=Date.now(); load(); } },30000),
+      setInterval(()=>{ if(!document.hidden){ SB.t.info=Date.now(); loadInfo(); } },300000)
+    ];
+  }
+}
+function sbLeave(){ SB.timers.forEach(clearInterval); SB.timers=[]; }
 function view(v){
   v=OLD_ROUTES[v]||v; if(!ROUTES[v]) v="home";
   CUR_ROUTE=v;
@@ -1405,6 +1445,7 @@ function view(v){
   $("me").classList.toggle("on",v==="skyblock/profil");
   document.title=TITLES[v]+(v==="home"?"":" | Die Website");
   window.scrollTo(0,0);
+  if(inSb) sbEnter(); else sbLeave();
   if(v==="skyblock/minions"&&!MIN&&typeof loadMinions==="function") loadMinions();
   $("todoBtn").classList.toggle("on",v==="todo");
   if(v==="todo"&&typeof todoRender==="function") todoRender();
@@ -1720,23 +1761,6 @@ $("calList").addEventListener("change",e=>{ const id=e.target.dataset&&e.target.
 setInterval(()=>{ if(CUR_ROUTE==="kalender") calRender(); },60000);   // Datumswechsel um Mitternacht
 calRender();
 
-/* ---------- Startseite: schlanke „Heute“-Leiste ---------- */
-function homeTodayRender(){
-  const now=new Date(), k=ymd(now), te=calEntries(k), th=calHols(k);
-  const ch=(t,c)=>`<span class="ch" style="--cc:${c}">${t}</span>`;
-  const parts=[`<span class="lbl">Heute</span><span>${now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</span>`];
-  const items=[...th.map(h=>ch(calEsc(h.name),HOL_COL[h.t])),...te.map(e=>ch((e.time?e.time+" ":"")+calEsc(e.text),e.done?"#8a99a6":"#6cc3ff"))];
-  parts.push(items.length?items.slice(0,3).join("")+(items.length>3?`<span class="mu">+${items.length-3} weitere</span>`:""):'<span class="mu">Nichts eingetragen</span>');
-  // nächster Termin in den kommenden 60 Tagen
-  for(let i=1;i<=60;i++){
-    const d=addDays(now,i), kk=ymd(d), es=calEntries(kk);
-    if(es.length){ parts.push(`<span class="mu">Als Nächstes: ${p2(d.getDate())}.${p2(d.getMonth()+1)}. ${calEsc(es[0].text)}</span>`); break; }
-  }
-  parts.push('<span class="sp"></span>');
-  const lastNote=NOTES.slice().sort((a,b)=>b.updated-a.updated).find(n=>n.text.trim());
-  if(lastNote) parts.push(`<span class="mu">Notiz: ${calEsc(nTitle(lastNote.text))}</span>`);
-  $("homeToday").innerHTML=parts.join("");
-}
 setInterval(()=>{ if(CUR_ROUTE==="home") homeTodayRender(); },60000);
 
 /* ---------- Gym: Auslastung (Statistik) ---------- */
@@ -1936,11 +1960,6 @@ try{ (()=>{
      Bei jedem Auftrag hier anhängen: ["eindeutige-id","JJJJ-MM-TT","n|w|g","Text"]  (n = nötig, w = wichtig, g = gut) */
   const CLAUDE_TODOS=[
     ["t001","2026-12-02","w","Hypixel-API-Key: Bei Fehlern läuft die Abfrage über öffentliche Proxys (corsproxy.io). Besser einen eigenen kleinen Proxy nutzen (z. B. einen Cloudflare Worker), damit der Key nicht über Fremddienste geht. Bis dahin nur einen Entwicklungs-Key verwenden und ihn regelmäßig erneuern."],
-    ["t002","2026-12-02","w","Hintergrund-Abrufe begrenzen: Der Bazaar wird alle 30 Sekunden und Mayor und Bingo alle 5 Minuten geladen, auch auf der Startseite, im Gym oder Kalender. Nur im SkyBlock-Bereich laden, das spart Datenverkehr und Proxy-Anfragen."],
-    ["t003","2026-12-02","w","Icon-Datei später laden: Die 1,6 MB große furfsky-icons.js wird bei jedem Öffnen geladen, auch wenn du SkyBlock gar nicht aufrufst. Erst beim Betreten des SkyBlock-Bereichs nachladen, dann startet die Seite deutlich schneller."],
-    ["t004","2026-12-02","g","Favicon ergänzen: Die Seite hat kein Tab-Symbol, im Browser-Tab und in den Lesezeichen steht nur ein leeres Standard-Icon."],
-    ["t005","2026-12-02","g","Notepad: Erledigte Ideen in „Claudes Ideen“ einklappen oder nach unten sortieren. Die Liste ist inzwischen lang und die offenen Ideen gehen darin unter."],
-    ["t006","2026-12-02","g","Aufräumen: Die alte Funktion homeTodayRender im Kalender-Block wird weiter unten komplett überschrieben und ist toter Code. Entfernen, damit die Datei übersichtlicher bleibt."]
   ];
   const PR={n:{l:"Nötig",c:"#e5736b",o:0},w:{l:"Wichtig",c:"#e9b44c",o:1},g:{l:"Gut",c:"#5fd38d",o:2}};
   let DONE={}, OWN=[];
@@ -2053,12 +2072,16 @@ const CLAUDE_IDEAS=[
  ["i035","2026-12-02","Heute-Leiste und Pinnwand: Kacheln per Klick umsortieren und die Anordnung speichern."],
  ["i036","2026-12-02","AI-Video-Creator: pro Style eine Produktionsliste (Thema, Status, Datum), damit du siehst, welche Videos schon fertig sind."],
  ["i037","2026-12-02","AI-Video-Creator: die gespeicherten ZIPs in die Sicherung (Export/Import) aufnehmen, damit sie beim Gerätewechsel mitkommen."],
- ["i038","2026-12-02","TODO-Rubrik: eigene Todos mit Fälligkeitsdatum, die dann auch im Kalender und in der Heute-Leiste erscheinen."]
+ ["i038","2026-12-02","TODO-Rubrik: eigene Todos mit Fälligkeitsdatum, die dann auch im Kalender und in der Heute-Leiste erscheinen."],
+ ["i039","2026-12-02","Geld-Verlauf täglich über GitHub Actions mitschreiben (wie bei der Gym-Auslastung), damit der Verlauf auch ohne SkyBlock-Besuch wächst. Dafür müsste der Hypixel-Key als GitHub-Secret hinterlegt werden."]
 ];
 let IDEA_DONE={}; try{ IDEA_DONE=JSON.parse(store.get("claude_ideas_done")||"{}"); }catch(e){}
 const ideasOpen=()=>CLAUDE_IDEAS.filter(i=>!IDEA_DONE[i[0]]).length;
+let IDEAS_DONE_OPEN=false;
+function ideaRow([id,d,t]){ return `<label class="${IDEA_DONE[id]?"done":""}"><input type="checkbox" data-id="${id}" ${IDEA_DONE[id]?"checked":""}><span><small>${d.slice(8,10)}.${d.slice(5,7)}.</small>${calEsc(t)}</span></label>`; }
 function ideasHtml(){
-  return '<div class="it">Claudes Ideen für die Website</div>'+CLAUDE_IDEAS.slice().reverse().map(([id,d,t])=>`<label class="${IDEA_DONE[id]?"done":""}"><input type="checkbox" data-id="${id}" ${IDEA_DONE[id]?"checked":""}><span><small>${d.slice(8,10)}.${d.slice(5,7)}.</small>${calEsc(t)}</span></label>`).join("");
+  const rev=CLAUDE_IDEAS.slice().reverse(), open=rev.filter(i=>!IDEA_DONE[i[0]]), done=rev.filter(i=>IDEA_DONE[i[0]]);
+  return '<div class="it">Claudes Ideen für die Website</div>'+open.map(ideaRow).join("")+(done.length?`<details id="ideasDone"${IDEAS_DONE_OPEN?" open":""}><summary>Erledigt (${done.length})</summary>${done.map(ideaRow).join("")}</details>`:"");
 }
 function npList(){
   const q=$("npQ").value.trim().toLowerCase(), esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2075,6 +2098,7 @@ function npSelect(id){
   $("npStatus").textContent=isC?"Von Claude gepflegt. Die Haken setzt du selbst.":n?"Gespeichert":"Lege eine neue Notiz an.";
   saveNotes(); npList();
 }
+$("npIdeas").addEventListener("toggle",e=>{ if(e.target.id==="ideasDone") IDEAS_DONE_OPEN=e.target.open; },true);
 $("npIdeas").addEventListener("change",e=>{ const id=e.target.dataset&&e.target.dataset.id; if(!id) return; IDEA_DONE[id]=e.target.checked; store.set("claude_ideas_done",JSON.stringify(IDEA_DONE)); $("npIdeas").innerHTML=ideasHtml(); npList(); });
 function npNew(){
   const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:"",updated:Date.now()};
@@ -2106,7 +2130,7 @@ if(window.CSS && CSS.supports && CSS.supports("zoom","1.2")){
 /* ---------- Tagescheck: Networth einmal täglich, Key bei Ablauf ---------- */
 let NWD={}; try{ NWD=JSON.parse(store.get("nwdaily")||"{}"); }catch(e){}
 const saveNwd=()=>store.set("nwdaily",JSON.stringify(NWD));
-let KEY_BAD=false, KEY_SKIPPED=false;
+let KEY_BAD=false, KEY_SKIPPED=false, PROFILE_SETTLED=false;
 async function checkKey(key){
   // Nur direkt bei Hypixel prüfen, der Key geht dafür an keinen Proxy
   const base="https://api.hypixel.net/v2/skyblock/profiles?uuid=00000000000000000000000000000000";
@@ -2123,7 +2147,7 @@ function applyNwd(){
 }
 function gateRefresh(){
   const nm=store.get("mcname")||"LachCash"; $("gSc").href="https://sky.shiiyu.moe/stats/"+encodeURIComponent(nm); $("gSc").textContent="SkyCrypt von "+nm+" öffnen";
-  const needNw=NWD[today()]===undefined&&!AUTO_NW, needKey=KEY_BAD&&!KEY_SKIPPED, open=(needNw||needKey)&&CUR_ROUTE.startsWith("skyblock");
+  const needNw=NWD[today()]===undefined&&!AUTO_NW&&PROFILE_SETTLED, needKey=KEY_BAD&&!KEY_SKIPPED, open=(needNw||needKey)&&CUR_ROUTE.startsWith("skyblock");
   $("gNwPart").classList.toggle("hide",!needNw); $("gKeyPart").classList.toggle("hide",!needKey);
   const was=!$("gate").classList.contains("hide");
   $("gate").classList.toggle("hide",!open); document.querySelector("main").inert=open;
@@ -2145,22 +2169,21 @@ $("gGo").onclick=async()=>{
 };
 $("gSkipKey").onclick=()=>{ KEY_SKIPPED=true; gateRefresh(); };
 gateRefresh();
-(async()=>{ const k=store.get("hkey"); if(k && await checkKey(k)==="invalid") KEY_BAD=true; gateRefresh(); })();
+async function keyCheckStart(){ const k=store.get("hkey"); if(k && await checkKey(k)==="invalid") KEY_BAD=true; gateRefresh(); }   // läuft erst beim Betreten von SkyBlock
 
 $("uname").value = store.get("mcname") || "LachCash";
 $("apikey").value = store.get("hkey"); $("uuid").value = store.get("uuid");
 setMe($("uname").value);
 $("scLink").href="https://sky.shiiyu.moe/stats/"+encodeURIComponent($("uname").value);
 $("apiLink").href="https://sky.shiiyu.moe/api/v2/profile/"+encodeURIComponent($("uname").value);
-loadProfile();   // lädt im Hintergrund, damit der Tagesverlauf auch ohne Profil-Besuch wächst
-view(location.hash.slice(1));
-load(); loadItems(); loadInfo(); tick(); setInterval(tick,1000); setInterval(loadInfo,300000); setInterval(load,30000);
-
-
-/* ---------- Einstellungen der Heute-Leiste (eigener Speicher-Schlüssel) ---------- */
+/* Einstellungen der Heute-Leiste müssen vor dem ersten view() existieren */
 const TODAY_SETTINGS_DEFAULTS={date:true,events:true,holidays:true,next:true,lastNote:true,noteCount:false,eventCount:false};
 let TODAY_SETTINGS={...TODAY_SETTINGS_DEFAULTS};
 try{const saved=JSON.parse(store.get("today_strip_v1")||"{}");TODAY_SETTINGS={...TODAY_SETTINGS_DEFAULTS,...saved};}catch(e){}
+view(location.hash.slice(1));
+
+
+/* ---------- Einstellungen der Heute-Leiste (eigener Speicher-Schlüssel) ---------- */
 function todayStripParts(settings){
   const now=new Date(),k=ymd(now),entries=calEntries(k),holidays=calHols(k),parts=[];
   const ch=(text,color)=>`<span class="ch" style="--cc:${color}">${text}</span>`;
@@ -2174,7 +2197,7 @@ function todayStripParts(settings){
   if(!parts.length)parts.push('<span class="mu">Keine Inhalte ausgewählt</span>');
   return parts;
 }
-homeTodayRender=function(){const target=$("homeToday");if(!target)return;target.innerHTML=todayStripParts(TODAY_SETTINGS).join('<span class="sp"></span>');};
+function homeTodayRender(){const target=$("homeToday");if(!target)return;target.innerHTML=todayStripParts(TODAY_SETTINGS).join('<span class="sp"></span>');}
 function todaySettingsSave(){store.set("today_strip_v1",JSON.stringify(TODAY_SETTINGS));homeTodayRender();}
 function todaySettingsRender(){
   document.querySelectorAll('[data-today-option]').forEach(input=>{input.checked=!!TODAY_SETTINGS[input.dataset.todayOption];input.onchange=()=>{TODAY_SETTINGS[input.dataset.todayOption]=input.checked;todaySettingsSave();};});
