@@ -257,6 +257,7 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 .cal-day .c{font-size:13px;background:#243342;border-left:3px solid #6cc3ff;border-radius:2px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c.h{background:#3a2226!important;border-left-color:#e5736b!important;color:#ffd6d2}
 .c.r{background:#3a2d1c!important;border-left-color:#ff9f6b!important;color:#ffe0c8}
+.c.b{background:#33290f!important;border-left-color:#e9b44c!important;color:#ffe9b0}
 .c.o{background:#2d2540!important;border-left-color:#b58cff!important;color:#e6dcff}
 .cal-day .c.done{text-decoration:line-through;opacity:.55}
 .cal-day .m{font-size:12px;color:var(--mu)}
@@ -273,6 +274,12 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 #calForm{display:grid;grid-template-columns:100px 1fr;gap:8px}
 #calForm input{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;min-width:0}
 #calForm button{grid-column:1/-1}
+#calForm select{grid-column:1/-1;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+#calRepOpt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#calRepOpt.hide{display:none}
+#calRepOpt label{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
+#calRepOpt label.hide{display:none}
+.cal-ent small.k{color:var(--mu)}
 .paper textarea.hide,.paper .ideas.hide{display:none}
 .paper .ideas{min-height:520px;padding:8px 18px 8px 78px;color:#1d2b4f;background-image:repeating-linear-gradient(transparent 0,transparent 31px,#9cc3df 31px,#9cc3df 32px);background-position:0 8px;font:18px/32px "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive}
 .paper .ideas .it{font-size:22px;font-weight:700}
@@ -704,7 +711,10 @@ jobs:
     <aside class="cal-side">
       <h3 id="calSel"></h3>
       <div id="calList"></div>
-      <form id="calForm"><input type="time" id="calTime" aria-label="Uhrzeit (optional)"><input type="text" id="calText" placeholder="Neuer Eintrag" required maxlength="200" aria-label="Eintrag"><button>Hinzufügen</button></form>
+      <form id="calForm"><input type="time" id="calTime" aria-label="Uhrzeit (optional)"><input type="text" id="calText" placeholder="Neuer Eintrag" required maxlength="200" aria-label="Eintrag">
+        <select id="calRep" aria-label="Wiederholung"><option value="">Einmalig</option><option value="bday">Geburtstag (jedes Jahr)</option><option value="year">Jedes Jahr</option><option value="month">Jeden Monat</option><option value="week">Jede Woche</option><option value="day">Jeden Tag</option></select>
+        <div id="calRepOpt" class="hide"><label id="calByearWrap" class="hide">Geburtsjahr (optional) <input type="number" id="calByear" min="1900" max="2100" step="1" placeholder="z. B. 1998" style="width:110px"></label><label id="calUntilWrap" class="hide">Wiederholen bis (optional) <input type="date" id="calUntil"></label></div>
+        <button>Hinzufügen</button></form>
     </aside>
   </div>
 </section>
@@ -1669,7 +1679,7 @@ $("mReload").onclick=()=>loadMinions();
 
 /* ---------- Sicherung: Export / Import ---------- */
 // Alle Speicher-Schlüssel der Website. Neue Bereiche mit eigenem Schlüssel hier eintragen, sonst fehlen sie in der Sicherung.
-const BK_KEYS=["notes_v1","claude_ideas_done","seed_chats_ideen","cal_v1","cal_hol","hist","nwdaily","orders","tagesgeld_hopping_v1","today_strip_v1","gym_samples_v1","gym_settings_v1","todo_done_v1","todos_own_v1","mcname","uuid","lastpid"];   // „hkey“ (API-Key) nur auf Wunsch
+const BK_KEYS=["notes_v1","claude_ideas_done","seed_chats_ideen","cal_v1","cal_rec_v1","cal_hol","hist","nwdaily","orders","tagesgeld_hopping_v1","today_strip_v1","gym_samples_v1","gym_settings_v1","todo_done_v1","todos_own_v1","mcname","uuid","lastpid"];   // „hkey“ (API-Key) nur auf Wunsch
 function bkLastShow(){ const t=+store.get("last_backup"); $("bkLast").textContent=t?"Letzte Sicherung: "+new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Noch keine Sicherung erstellt."; }
 $("bkExport").onclick=()=>{
   const keys=BK_KEYS.concat($("bkKey").checked?["hkey"]:[]), data={};
@@ -1681,7 +1691,7 @@ $("bkExport").onclick=()=>{
   store.set("last_backup",String(Date.now())); bkLastShow();
 };
 function bkMerge(cur,inc,key){
-  if(!["notes_v1","cal_v1","hist","tagesgeld_hopping_v1","orders","nwdaily","claude_ideas_done","gym_samples_v1","todo_done_v1","todos_own_v1"].includes(key)) return cur;   // einfache Werte und Einstellungen: vorhandene behalten
+  if(!["notes_v1","cal_rec_v1","cal_v1","hist","tagesgeld_hopping_v1","orders","nwdaily","claude_ideas_done","gym_samples_v1","todo_done_v1","todos_own_v1"].includes(key)) return cur;   // einfache Werte und Einstellungen: vorhandene behalten
   const j=t=>{ try{ return JSON.parse(t); }catch(e){ return null; } };
   const c=j(cur), i=j(inc); if(c===null||typeof c!=="object") return inc; if(i===null||typeof i!=="object") return cur;
   if(key==="notes_v1"){
@@ -1712,6 +1722,7 @@ function bkMerge(cur,inc,key){
   }
   if(key==="todo_done_v1"){ const out=Object.assign({},i,c); Object.keys(i).forEach(k=>{ if(i[k]) out[k]=true; }); return JSON.stringify(out); }
   if(key==="todos_own_v1" && Array.isArray(c) && Array.isArray(i)){ const m=new Map(c.map(o=>[o.id,o])); i.forEach(o=>{ if(o&&o.id&&!m.has(o.id)) m.set(o.id,o); }); return JSON.stringify([...m.values()]); }
+  if(key==="cal_rec_v1"&&Array.isArray(c)&&Array.isArray(i)){ const m=new Map(c.map(r=>[r.id,r])); i.forEach(r=>{ if(r&&!m.has(r.id)) m.set(r.id,r); }); return JSON.stringify([...m.values()]); }
   if(key==="nwdaily") return JSON.stringify(Object.assign({},i,c));
   if(key==="claude_ideas_done"){ const out=Object.assign({},i,c); Object.keys(i).forEach(k=>{ if(i[k]) out[k]=true; }); return JSON.stringify(out); }
   return cur;   // einfache Werte und Einstellungen: vorhandene behalten
@@ -1724,7 +1735,7 @@ $("bkImport").onclick=async()=>{
   const allowed=BK_KEYS.concat(["hkey"]), keys=Object.keys(j.data).filter(k=>allowed.includes(k)&&typeof j.data[k]==="string");
   if(!keys.length){ st("Die Sicherung enthält keine Daten.",true); return; }
   const cnt=(k,fn)=>{ try{ return fn(JSON.parse(j.data[k])); }catch(e){ return 0; } };
-  const sum=[cnt("notes_v1",d=>(d.items||[]).length)+" Notizen",cnt("cal_v1",d=>Object.keys(d).length)+" Kalendertage",cnt("hist",d=>Object.values(d).reduce((a,v)=>a+Object.keys(v).length,0))+" Verlaufstage",cnt("tagesgeld_hopping_v1",d=>(d.offers||[]).length)+" Tagesgeld-Angebote"].join(", ");
+  const sum=[cnt("notes_v1",d=>(d.items||[]).length)+" Notizen",cnt("cal_v1",d=>Object.keys(d).length)+" Kalendertage",cnt("cal_rec_v1",d=>d.length)+" Wiederholungen",cnt("hist",d=>Object.values(d).reduce((a,v)=>a+Object.keys(v).length,0))+" Verlaufstage",cnt("tagesgeld_hopping_v1",d=>(d.offers||[]).length)+" Tagesgeld-Angebote"].join(", ");
   const replace=document.querySelector('input[name="bkMode"]:checked').value==="replace";
   if(!confirm((replace?"Vorhandene Daten werden ersetzt.\n":"Die Daten werden zusammengeführt.\n")+"Sicherung vom "+(j.exported?new Date(j.exported).toLocaleDateString("de-DE"):"?")+": "+sum+".\nFortfahren?")) return;
   keys.forEach(k=>{ const cur=store.get(k); store.set(k,(replace||!cur)?j.data[k]:bkMerge(cur,j.data[k],k)); });
@@ -1734,11 +1745,28 @@ $("bkImport").onclick=async()=>{
 /* ---------- Kalender ---------- */
 let CAL={}; try{ CAL=JSON.parse(store.get("cal_v1")||"{}"); }catch(e){}
 const calSave=()=>store.set("cal_v1",JSON.stringify(CAL));
+/* Wiederkehrende Termine: Regeln {id,text,time,type(day|week|month|year|bday),start,until,byear,done:{Tag:true}} */
+let CALREC=[]; try{ const r=JSON.parse(store.get("cal_rec_v1")||"[]"); if(Array.isArray(r)) CALREC=r.filter(x=>x&&x.id&&x.text&&/^\d{4}-\d{2}-\d{2}$/.test(x.start||"")); }catch(e){}
+const calRecSave=()=>store.set("cal_rec_v1",JSON.stringify(CALREC));
+const REC_LBL={day:"täglich",week:"wöchentlich",month:"monatlich",year:"jährlich",bday:"Geburtstag"};
+const daysIn=(y,m0)=>new Date(y,m0+1,0).getDate();
+function recHit(r,k){
+  if(r.until&&k>r.until) return false;
+  const [y,m,d]=k.split("-").map(Number), [sy,sm,sd]=r.start.split("-").map(Number);
+  if(r.type==="bday"){ if(r.byear&&y<r.byear) return false; }
+  else if(k<r.start) return false;
+  if(r.type==="day") return true;
+  if(r.type==="week") return Math.round((Date.UTC(y,m-1,d)-Date.UTC(sy,sm-1,sd))/864e5)%7===0;
+  if(r.type==="month") return d===Math.min(sd,daysIn(y,m-1));
+  if(r.type==="year"||r.type==="bday") return m===sm&&d===(sm===2&&sd===29?Math.min(29,daysIn(y,1)):sd);
+  return false;
+}
+const recEntry=(r,k)=>({id:r.id,time:r.time||"",text:r.type==="bday"&&r.byear?r.text+" ("+(+k.slice(0,4)-r.byear)+". Geburtstag)":r.text,done:!!(r.done&&r.done[k]),rec:true,type:r.type});
 const p2=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const calEsc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const DAYS_DE=["Mo","Di","Mi","Do","Fr","Sa","So"];
-const calEntries=k=>(CAL[k]||[]).slice().sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+const calEntries=k=>(CAL[k]||[]).concat(CALREC.filter(r=>recHit(r,k)).map(r=>recEntry(r,k))).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
 const calLong=k=>new Date(k+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 let calView=new Date(); calView.setDate(1); let calSel=ymd(new Date());
 const HOL_COL={h:"#e5736b",r:"#ff9f6b",o:"#b58cff"};
@@ -1778,7 +1806,7 @@ function calRender(){
   let html="";
   for(let i=0;i<rows*7;i++){
     const d=new Date(y,mo,1-lead+i), k=ymd(d), es=calEntries(k), hs=calHols(k), out=d.getMonth()!==mo;
-    const chips=[...hs.map(h=>`<span class="c ${h.t}">${calEsc(h.name)}</span>`),...es.map(e=>`<span class="c${e.done?" done":""}">${e.time?e.time+" ":""}${calEsc(e.text)}</span>`)];
+    const chips=[...hs.map(h=>`<span class="c ${h.t}">${calEsc(h.name)}</span>`),...es.map(e=>`<span class="c${e.done?" done":""}${e.type==="bday"?" b":""}">${e.rec&&e.type!=="bday"?"↻ ":""}${e.time?e.time+" ":""}${calEsc(e.text)}</span>`)];
     html+=`<button class="cal-day${out?" out":""}${k===todayK?" today":""}${k===calSel?" sel":""}" data-k="${k}"><span class="n">${d.getDate()}</span>${chips.slice(0,3).join("")}${chips.length>3?`<span class="m">+${chips.length-3} weitere</span>`:""}</button>`;
   }
   $("calDays").innerHTML=html;
@@ -1789,20 +1817,33 @@ function calRender(){
   // Seitenleiste: gewählter Tag
   $("calSel").textContent=calLong(calSel);
   const es=calEntries(calSel), hs2=calHols(calSel);
-  $("calList").innerHTML=hs2.map(h=>`<div class="cal-hol" style="--hc:${HOL_COL[h.t]}">${calEsc(h.name)}</div>`).join("")+(es.length?es.map(e=>`<div class="cal-ent${e.done?" done":""}"><input type="checkbox" data-id="${e.id}" ${e.done?"checked":""} aria-label="Erledigt"><span class="t">${e.time?`<b>${e.time}</b>`:""}${calEsc(e.text)}</span><button data-del="${e.id}" aria-label="Eintrag löschen">×</button></div>`).join(""):'<div class="perk">Keine eigenen Einträge für diesen Tag.</div>');
+  $("calList").innerHTML=hs2.map(h=>`<div class="cal-hol" style="--hc:${HOL_COL[h.t]}">${calEsc(h.name)}</div>`).join("")+(es.length?es.map(e=>`<div class="cal-ent${e.done?" done":""}"><input type="checkbox" data-id="${e.id}" ${e.done?"checked":""} aria-label="Erledigt"><span class="t">${e.time?`<b>${e.time}</b>`:""}${calEsc(e.text)}${e.rec?` <small class="k">↻ ${REC_LBL[e.type]||""}</small>`:""}</span><button data-del="${e.id}" aria-label="${e.rec?"Alle Wiederholungen löschen":"Eintrag löschen"}" title="${e.rec?"Alle Wiederholungen löschen":"Eintrag löschen"}">×</button></div>`).join(""):'<div class="perk">Keine eigenen Einträge für diesen Tag.</div>');
 }
 $("calHol").addEventListener("change",()=>{ CAL_HOL=$("calHol").checked; store.set("cal_hol",CAL_HOL?"1":"0"); calRender(); });
 $("calPrev").onclick=()=>{ calView=new Date(calView.getFullYear(),calView.getMonth()-1,1); calRender(); };
 $("calNext").onclick=()=>{ calView=new Date(calView.getFullYear(),calView.getMonth()+1,1); calRender(); };
 $("calNow").onclick=()=>{ const n=new Date(); calView=new Date(n.getFullYear(),n.getMonth(),1); calSel=ymd(n); calRender(); };
 $("calDays").addEventListener("click",e=>{ const b=e.target.closest(".cal-day"); if(!b) return; calSel=b.dataset.k; const d=new Date(calSel+"T12:00:00"); if(d.getMonth()!==calView.getMonth()) calView=new Date(d.getFullYear(),d.getMonth(),1); calRender(); $("calText").focus(); });
+function calRepOpt(){ const v=$("calRep").value; $("calRepOpt").classList.toggle("hide",!v); $("calByearWrap").classList.toggle("hide",v!=="bday"); $("calUntilWrap").classList.toggle("hide",!v||v==="bday"); }
+$("calRep").addEventListener("change",calRepOpt);
 $("calForm").addEventListener("submit",e=>{
   e.preventDefault(); const t=$("calText").value.trim(); if(!t) return;
-  (CAL[calSel]=CAL[calSel]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),time:$("calTime").value||"",text:t,done:false});
-  calSave(); $("calText").value=""; calRender();
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5), rep=$("calRep").value;
+  if(rep){
+    const until=rep==="bday"?"":$("calUntil").value;
+    if(until&&until<calSel){ alert("Das Enddatum liegt vor dem Starttag."); return; }
+    const by=Math.round(+$("calByear").value)||0;
+    CALREC.push({id,text:t,time:$("calTime").value||"",type:rep,start:calSel,until,byear:rep==="bday"&&by>=1900&&by<=2100?by:0,done:{}}); calRecSave();
+    $("calRep").value=""; $("calUntil").value=""; $("calByear").value=""; calRepOpt();
+  } else { (CAL[calSel]=CAL[calSel]||[]).push({id,time:$("calTime").value||"",text:t,done:false}); calSave(); }
+  $("calText").value=""; calRender();
 });
-$("calList").addEventListener("click",e=>{ const id=e.target.dataset&&e.target.dataset.del; if(!id) return; CAL[calSel]=(CAL[calSel]||[]).filter(x=>x.id!==id); if(!CAL[calSel].length) delete CAL[calSel]; calSave(); calRender(); });
-$("calList").addEventListener("change",e=>{ const id=e.target.dataset&&e.target.dataset.id; if(!id) return; const x=(CAL[calSel]||[]).find(v=>v.id===id); if(x){ x.done=e.target.checked; calSave(); calRender(); } });
+$("calList").addEventListener("click",e=>{ const id=e.target.dataset&&e.target.dataset.del; if(!id) return;
+  const ri=CALREC.findIndex(r=>r.id===id);
+  if(ri>=0){ if(!confirm("„"+CALREC[ri].text+"“ und alle Wiederholungen löschen?")) return; CALREC.splice(ri,1); calRecSave(); calRender(); return; }
+  CAL[calSel]=(CAL[calSel]||[]).filter(x=>x.id!==id); if(!CAL[calSel].length) delete CAL[calSel]; calSave(); calRender(); });
+$("calList").addEventListener("change",e=>{ const id=e.target.dataset&&e.target.dataset.id; if(!id) return; const r=CALREC.find(v=>v.id===id); if(r){ r.done=r.done||{}; if(e.target.checked) r.done[calSel]=true; else delete r.done[calSel]; calRecSave(); calRender(); return; }
+  const x=(CAL[calSel]||[]).find(v=>v.id===id); if(x){ x.done=e.target.checked; calSave(); calRender(); } });
 setInterval(()=>{ if(CUR_ROUTE==="kalender") calRender(); },60000);   // Datumswechsel um Mitternacht
 calRender();
 
@@ -2113,7 +2154,9 @@ try{ (()=>{
   /* Claudes Todos: Verbesserungen an der Website (keine neuen Funktionen, die kommen als Ideen ins Notepad).
      Bei jedem Auftrag hier anhängen: ["eindeutige-id","JJJJ-MM-TT","n|w|g","Text"]  (n = nötig, w = wichtig, g = gut) */
   const CLAUDE_TODOS=[
-    ["t001","2026-12-02","w","Hypixel-API-Key: Bei Fehlern läuft die Abfrage über öffentliche Proxys (corsproxy.io). Besser einen eigenen kleinen Proxy nutzen (z. B. einen Cloudflare Worker), damit der Key nicht über Fremddienste geht. Bis dahin nur einen Entwicklungs-Key verwenden und ihn regelmäßig erneuern."],
+    ["t007","2026-12-03","w","Sicherung: Die Style-ZIPs des AI-Video-Creators und die Konten-Datei sind nicht im Export enthalten. Löschst du die Browserdaten oder wechselst den Browser, sind sie weg. Besser: eigener Export und Import dafür (die Konten-Datei mit Warnhinweis, weil dort Passwörter stehen)."],
+    ["t008","2026-12-03","g","AI-Video-Trends: Die Liste ist eine Momentaufnahme vom 02.12.2026. Ein Hinweis „kann veraltet sein“ ab 14 Tagen Alter würde verhindern, dass du dich auf alte Trends verlässt."],
+    ["t009","2026-12-03","g","Wiederkehrende Termine: Löschen entfernt immer die ganze Serie, und ändern kann man sie nicht. Besser wären „nur diesen Termin überspringen“ und Bearbeiten (Text, Uhrzeit, Ende)."]
   ];
   const PR={n:{l:"Nötig",c:"#e5736b",o:0},w:{l:"Wichtig",c:"#e9b44c",o:1},g:{l:"Gut",c:"#5fd38d",o:2}};
   let DONE={}, OWN=[];
@@ -2229,7 +2272,9 @@ const CLAUDE_IDEAS=[
  ["i038","2026-12-02","TODO-Rubrik: eigene Todos mit Fälligkeitsdatum, die dann auch im Kalender und in der Heute-Leiste erscheinen."],
  ["i039","2026-12-02","Geld-Verlauf täglich über GitHub Actions mitschreiben (wie bei der Gym-Auslastung), damit der Verlauf auch ohne SkyBlock-Besuch wächst. Dafür müsste der Hypixel-Key als GitHub-Secret hinterlegt werden."],
  ["i040","2026-12-02","AI-Video-Creator: Trend-Liste automatisch auffrischen (täglicher GitHub-Actions-Lauf über erlaubte Quellen wie Trend-Seiten und Feeds), statt sie von Hand zu pflegen. Dazu ein Knopf „Als neuen Style anlegen“, der aus einem Trend ein Style-Paket-Gerüst macht."],
- ["i041","2026-12-02","Konten: Vermerke wie „Check“ direkt auf der Seite setzen und wieder entfernen, ohne die Textdatei neu hochzuladen, und Konten den Plattformen oder Spielen zuordnen."]
+ ["i041","2026-12-02","Konten: Vermerke wie „Check“ direkt auf der Seite setzen und wieder entfernen, ohne die Textdatei neu hochzuladen, und Konten den Plattformen oder Spielen zuordnen."],
+ ["i042","2026-12-03","Hypixel-Key über einen eigenen kleinen Proxy (z. B. Cloudflare Worker) statt über öffentliche Proxys laufen lassen. Zurückgestellt, bis du die Profil-Funktion wieder nutzt."],
+ ["i043","2026-12-03","Kalender: Vorlauf für Geburtstage (z. B. 7 Tage vorher) in der Heute-Leiste anzeigen, damit man rechtzeitig ein Geschenk besorgen kann."]
 ];
 let IDEA_DONE={}; try{ IDEA_DONE=JSON.parse(store.get("claude_ideas_done")||"{}"); }catch(e){}
 const ideasOpen=()=>CLAUDE_IDEAS.filter(i=>!IDEA_DONE[i[0]]).length;
