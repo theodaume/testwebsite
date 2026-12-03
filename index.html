@@ -402,6 +402,31 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 .aiv .start{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;color:var(--tx);white-space:pre-wrap}
 .aiv .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .aiv .act .btn{border-color:var(--ac)}
+.aiv .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aiv .kind{font-size:11px;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--ac);color:#101820}
+.aiv .fit{font-size:13px;color:var(--tx);border-left:3px solid var(--ac);padding-left:8px}
+.aiv .fit b{color:var(--ac)}
+.aiv-week{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.aiv-week .wk2{background:var(--row);border:1px solid var(--line);border-left:3px solid #e9b44c;border-radius:8px;padding:6px 12px;font-size:13px}
+.aiv-week .wk2 small{color:var(--mu);margin-left:6px}
+.kt-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.kt-top input[type=search]{width:240px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit}
+.kt-top select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit}
+.kt-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.kt-sum div{background:var(--row);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:8px;padding:8px 16px;font-size:12px;color:var(--mu)}
+.kt-sum b{display:block;font-size:22px;color:var(--ac);font-variant-numeric:tabular-nums}
+.kt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-bottom:18px}
+.kt-card{background:var(--row);border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}
+.kt-head{display:flex;align-items:center;gap:10px;font-weight:700;min-width:0}
+.kt-av{width:36px;height:36px;border-radius:50%;background:var(--ac);color:#101820;display:grid;place-items:center;font-weight:800;flex:none}
+.kt-badge{margin-left:auto;font-size:12px;font-weight:700;border:1px solid var(--gain);color:var(--gain);border-radius:99px;padding:1px 10px;white-space:nowrap}
+.kt-row{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
+.kt-row .l{color:var(--mu);width:78px;flex:none}
+.kt-row .v{flex:1;min-width:0;overflow-wrap:anywhere}
+.kt-row button{padding:2px 8px;font-size:12px}
+.kt-pw{font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px}
+.kt-sec{margin:22px 0 10px;font-size:18px;color:var(--gold)}
+.kt-raw{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .aiv.idea{border-style:dashed;border-top-style:dashed;background:rgba(255,255,255,.02)}
 /* ---- TODO-Button (links oben) und TODO-Rubrik ---- */
 main{padding-top:40px}
@@ -490,11 +515,30 @@ main{padding-top:40px}
   </nav>
 </section>
 
+<!-- ============ BEREICH KONTEN (Textdatei nur im Browser-Speicher) ============ -->
+<section id="vKonten" class="hide">
+  <div class="topbar"><a class="btn" href="#ai-video">AI-Video-Creator</a><h2>Konten</h2></div>
+  <div id="ktBar" class="kt-top">
+    <button type="button" id="ktUp">Textdatei hochladen</button>
+    <input type="file" id="ktFile" accept=".txt,text/plain" hidden>
+    <span id="ktMeta" class="k"></span>
+    <span id="ktMsg" class="k"></span>
+  </div>
+  <div id="ktView"></div>
+  <p class="note">Die Datei liegt nur im Speicher dieses Browsers, nicht im Repository und nicht in der Sicherung (Export). Dort steht sie unverschlüsselt, jeder mit Zugriff auf diesen Browser kann sie also sehen. Pro Browser und pro Web-Adresse einmal hochladen. Passwörter sind hier zunächst ausgeblendet.</p>
+</section>
+
 <!-- ============ BEREICH AI-VIDEO-CREATOR (Styles; neue Styles in der Liste AIV_STYLES im Skript ergänzen) ============ -->
 <section id="vAiVideo" class="hide">
-  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>AI-Video-Creator</h2></div>
+  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>AI-Video-Creator</h2><a class="btn" href="#konten" style="margin-left:auto">Konten</a></div>
   <p class="note" style="margin-top:0">Jeder Style ist ein eigenes Paket (ZIP). Lade das Paket in einen neuen Chat hoch und schick die Startnachricht dazu.</p>
   <div id="aivGrid" class="aiv-grid"></div>
+  <h3 class="sechd" style="--ac:#e9b44c">Beliebte AI-Video-Styles <span class="k" style="font-weight:400">· Stand 02.12.2026</span></h3>
+  <p class="note" style="margin-top:0">Gesammelt aus Trendberichten und Creator-Analysen im Web, nicht direkt aus TikTok oder YouTube (dort kommt man ohne Login und Schnittstelle nicht an Trenddaten). Die Auswahl und Reihenfolge ist meine Einschätzung, welche Styles für dich am meisten hergeben. Zahlen stammen aus den verlinkten Quellen, ich habe sie nicht selbst nachgeprüft.</p>
+  <h4 class="hh" style="margin-top:0">Diese Woche auf TikTok (Vorlagen mit Foto, Stand 28.11.2026)</h4>
+  <div id="aivWeek" class="aiv-week"></div>
+  <div id="aivTrends" class="aiv-grid"></div>
+  <p class="note" id="aivSrc"></p>
   <p class="note">Die ZIP-Dateien liegen nur im Speicher dieses Browsers, nicht im Repository, und sind deshalb für andere nicht abrufbar. Das gilt pro Browser und pro Web-Adresse: Auf einem anderen Gerät oder nach dem Löschen der Browserdaten wählst du die Datei einfach noch einmal aus. In die Sicherung (Export) sind sie nicht eingebaut.</p>
 </section>
 
@@ -1404,10 +1448,10 @@ async function loadProfile(){
 function setMe(name){
   $("me").innerHTML = name ? `<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(name)}/48" onerror="this.remove()">${name}` : "Profil";
 }
-const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",todo:"vTodo",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
+const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",todo:"vTodo",konten:"vKonten",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
 let CUR_ROUTE="home";
 const OLD_ROUTES={start:"skyblock",bazaar:"skyblock/bazaar",minions:"skyblock/minions",profil:"skyblock/profil"};
-const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",todo:"TODO",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
+const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",todo:"TODO",konten:"Konten",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
 /* ---------- SkyBlock-Abfragen: starten erst beim Betreten des SkyBlock-Bereichs und ruhen außerhalb ---------- */
 const SB={started:false,timers:[],t:{load:0,info:0}};
 function profileSettled(){ if(PROFILE_SETTLED) return; PROFILE_SETTLED=true; if(typeof gateRefresh==="function") gateRefresh(); }
@@ -1449,6 +1493,7 @@ function view(v){
   if(v==="skyblock/minions"&&!MIN&&typeof loadMinions==="function") loadMinions();
   $("todoBtn").classList.toggle("on",v==="todo");
   if(v==="todo"&&typeof todoRender==="function") todoRender();
+  if(v==="konten"&&typeof kontenEnter==="function") kontenEnter();
   if(v==="kalender"&&typeof calRender==="function") calRender();
   if(v==="home"&&typeof homeTodayRender==="function") homeTodayRender();
   if(v==="sicherung"&&typeof bkLastShow==="function") bkLastShow();
@@ -1954,6 +1999,115 @@ try{ (()=>{
   draw(); loadAll();
 })(); }catch(e){ console.error("Fehler im Bereich AI-Video",e); }
 
+/* ---------- AI-Video-Creator: beliebte Styles (Momentaufnahme, von Hand gepflegt) ---------- */
+try{ (()=>{
+  const wrap=document.getElementById("aivTrends"); if(!wrap) return;
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // Neuen Eintrag ergänzen: n = Name, k = Generiert oder Schnitt-Muster, pf = Plattformen, t = Beschreibung, fit = Bezug zu deinen Styles, p = Prompt-Gerüst
+  const TRENDS=[
+    {n:"Italian Brainrot",k:"Generiert",pf:"TikTok",ac:"#e5736b",t:"Absurde Mischwesen mit erfundenen, italienisch klingenden Namen und einer Fantasie-Erzählstimme. Laut der Quelle der Flaggschiff-Stil des Jahres, einzelne Figuren sollen Milliarden Aufrufe zusammen haben.",fit:"<b>Neuer Style.</b> Der Trick ist, feste Figuren als Serie zu führen, dann kehren Zuschauer zurück.",p:"Mischwesen aus [Tier] und [Alltagsgegenstand], fotorealistisch, Fantasie-Name im Italo-Klang, Erzählstimme in Fantasie-Italienisch. Immer dieselbe Referenzfigur nutzen."},
+    {n:"Video-Essay / Erklärstil",k:"Schnitt-Muster",pf:"YouTube Shorts, TikTok",ac:"#6cc3ff",t:"Dichte Erklärvideos mit Karten, Einblendungen, Archivbildern und ruhiger Erzählstimme, etwa „Land X in 90 Sekunden“. Läuft langsamer an, wird aber laut Quelle besonders oft gespeichert und geteilt.",fit:"<b>Passt zu „Information“.</b> Deine Animationen und Untertitel sind schon die Basis, ergänzbar um Karten und Einblendungen alle 8 bis 10 Sekunden.",p:"Skript mit Hook im ersten Satz, Erzählstimme ruhig und sicher, Zwischenbilder wechseln, serifenlose Einblendungen, alle 8 bis 10 Sekunden eine Karte oder Grafik."},
+    {n:"Brainrot-Edits",k:"Schnitt-Muster",pf:"TikTok",ac:"#b58cff",t:"Kein Generierungs-, sondern ein Schnittstil: geteilte Bildschirme, Parkour-Gameplay darunter, mehrfarbige Untertitel und sehr schnelle Schnitte, alles auf maximale Zuschauerbindung getrimmt.",fit:"<b>Passt zu „Roblox Story“.</b> Gameplay-Schicht unter der Story und schnelle Untertitel sind ein direkter Bindungs-Hebel.",p:"Zwei bis drei Bildschichten übereinander, Gameplay-Schleife darunter, Untertitel in mehreren Farben, etwa alle 1 Sekunde ein Schnitt."},
+    {n:"Surreale „Was wäre, wenn“-Szenen",k:"Generiert",pf:"TikTok",ac:"#5fd38d",t:"Absurde Gedankenspiele (Delfine im Büro, Mond aus Käse), gefilmt wie eine ganz normale Dokumentation. Laut Quelle auf TikTok weiter im Aufwind.",fit:"<b>Passt zu „Information“.</b> Als Aufhänger für ein Faktenvideo, das die Frage am Ende wirklich beantwortet.",p:"Fotorealistische Szene von [absurde Annahme], wie eine ernste Dokumentation gefilmt, konkrete Zeit und Ort, ruhige Kamera."},
+    {n:"Dokumentar- und Kino-Look",k:"Generiert",pf:"YouTube Shorts",ac:"#e9b44c",t:"Nachgestellte Dokumentarszenen und fotorealistische Kamerafahrten, die man kaum als KI erkennt. Auf Shorts bleiben sie länger auffindbar als der übliche TikTok-Zyklus von etwa zwei Tagen.",fit:"<b>Passt zu „Information“ und „Roblox Story“.</b> Als B-Roll oder Stimmungsszene zwischen den Hauptszenen.",p:"[Kamerabewegung] durch [Ort], [Tageszeit]-Licht, geringe Schärfentiefe, Film-Look, fotorealistisch."},
+    {n:"Ghibli- und Anime-Szenen",k:"Generiert",pf:"Instagram Reels, TikTok",ac:"#3fd0c9",t:"Alltagsszenen im handgemalten Anime-Look, dazu Mischungen aus Realfilm und Anime-Figuren. Ein Bericht nennt über 155 Millionen TikTok-Videos zu Anime- und Ghibli-Verwandlungen.",fit:"<b>Neuer Style.</b> Gut für ruhige Erzählungen und Nostalgie-Themen.",p:"2D-Animation im Anime-Stil von [Alltagsszene], handgemalte Hintergründe, Aquarell-Textur, sanfte Bewegung, Pastellfarben."},
+    {n:"Knetanimation",k:"Generiert",pf:"TikTok, Reels",ac:"#ff9f6b",t:"Stop-Motion-Look aus Knete mit sichtbaren Fingerabdrücken und leichtem Ruckeln. Wirkt nostalgisch und teilbar, ohne dass es unheimlich aussieht.",fit:"<b>Neuer Style.</b> Wirkt als Kontrast zu deinen Blender-Looks gut für kurze Gags.",p:"Stop-Motion-Knetanimation von [Motiv], sichtbare Fingerabdrücke, weiches Studiolicht, kleine Unvollkommenheiten, leichtes Ruckeln."},
+    {n:"Sprechende Gegenstände",k:"Generiert",pf:"TikTok, Reels",ac:"#c49a6c",t:"Alltagsgegenstände mit Gesicht, Persönlichkeit und einer Beschwerde, die direkt in die Kamera sprechen. Oft für Werbung genutzt, weil der Gegenstand das Produkt sein kann.",fit:"<b>Passt zu „Information“.</b> Ein Gegenstand erklärt sich selbst, etwa die Geschichte eines Alltagsobjekts.",p:"Fotorealistischer [Gegenstand] mit natürlich animiertem Gesicht, [Gefühl], spricht in die Kamera, weiches Studiolicht."},
+    {n:"Lo-fi-Schleifen",k:"Generiert",pf:"YouTube Shorts, Reels",ac:"#8fb3c7",t:"Endlose 30-Sekunden-Schleifen mit gemütlicher Szene (Regen am Fenster, Katze im Schnee), gedacht zum immer wieder Abspielen statt zum einmal Ansehen.",fit:"<b>Neuer Style.</b> Wenig Aufwand pro Video, dafür gut in Serie.",p:"Gemütliche Szene [Ort], langsame Umgebungsbewegung, [Wetter], warmes Licht, nahtlose Schleife, keine Handlung, Lo-fi-Farben."},
+    {n:"KI-Creator für Produkt-Reviews (UGC)",k:"Generiert",pf:"TikTok, Reels",ac:"#d16fe0",t:"Künstliche Personen, die wie echte Nutzer Produkte vorstellen, mit Handy-Winkel und leichtem Wackeln. In der Werbung weit verbreitet, ein Bericht nennt 161 % höhere Conversion bei deutlich geringeren Kosten.",fit:"<b>Eher nicht für dich.</b> Nur nützlich, falls du Produkte bewerben willst.",p:"[Person] in [Wohnzimmer], Handy-Winkel mit leichtem Wackeln, natürliches Licht, spricht über [Produkt]."}
+  ];
+  const WEEK=[["Cow Makeup","81 Creators, ca. 74 Mio. Aufrufe"],["365 Sampagne Elevator","80 Creators"],["Kung Fu Turkey","78 Creators"],["Gobble Gobble Dance","68 Creators"],["Drunk Santa","neu seit 28.11."],["AI Santa","Weihnachten"],["Bicep Heart","seit Ende Oktober"]];
+  const SRC=[["OpusClip: 17 virale AI-Video-Styles","https://www.opus.pro/blog/viral-ai-video-styles-2026"],["VirVid: Welche AI-Video-Styles 2026 funktionieren","https://virvid.ai/blog/best-visual-styles-for-ai-videos-2026"],["RemakeTheTrend: AI-Video-Trends der Woche","https://remakethetrend.com/ai-video-trends/"],["StepIntoScene: Trends Ende November 2026","https://stepintoscene.com/trends"],["SameButMe: Trends November 2026","https://samebutme.com/trends"]];
+  document.getElementById("aivWeek").innerHTML=WEEK.map(([n,i])=>`<div class="wk2"><b>${esc(n)}</b><small>${esc(i)}</small></div>`).join("");
+  wrap.innerHTML=TRENDS.map((x,i)=>`<article class="aiv" style="--ac:${x.ac}"><h3>${i+1}. ${esc(x.n)}</h3>
+    <div class="meta"><span class="kind">${esc(x.k)}</span><span class="k">${esc(x.pf)}</span></div>
+    <p>${esc(x.t)}</p><div class="fit">${x.fit}</div>
+    <div class="k">Prompt-Gerüst zum Anpassen</div><div class="start">${esc(x.p)}</div>
+    <div class="act"><button type="button" data-tcopy="${i}">Gerüst kopieren</button><span class="k" data-tmsg="${i}"></span></div></article>`).join("");
+  document.getElementById("aivSrc").innerHTML="Quellen: "+SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">${esc(t)}</a>`).join(" · ")+". Mehrere davon sind Blogs von Tool-Anbietern und damit nicht neutral. Die Trends ändern sich schnell, sag mir Bescheid, wenn ich die Liste auffrischen soll.";
+  wrap.addEventListener("click",async e=>{ const b=e.target.closest("[data-tcopy]"); if(!b) return; const i=+b.dataset.tcopy, m=wrap.querySelector('[data-tmsg="'+i+'"]');
+    try{ await navigator.clipboard.writeText(TRENDS[i].p); m.textContent="Kopiert."; }catch(x){ m.textContent="Bitte den Text selbst markieren und kopieren."; } });
+})(); }catch(e){ console.error("Fehler im Bereich AI-Video-Trends",e); }
+
+/* ---------- Konten: Textdatei nur im Browser-Speicher, schön angezeigt ---------- */
+try{ (()=>{
+  const view=document.getElementById("ktView"); if(!view) return;
+  const KEY="konten_txt_v1", COL=["#6cc3ff","#e9b44c","#5fd38d","#b58cff","#ff9f6b","#3fd0c9","#e5736b","#c49a6c"];
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let REC=null; try{ REC=JSON.parse(store.get(KEY)||"null"); }catch(e){}
+  let SHOWN=new Set(), Q="", F="all", ITEMS_=[];
+  // Liest Abschnitte (Titel mit ====-Linie darunter) und Zeilen mit E-Mail-Adresse: Name — E-Mail — Geburtstag: … — Passwort: … [Vermerk]
+  function parse(text){
+    const lines=String(text).replace(/\r/g,"").split("\n"), secs=[]; let cur=null;
+    const sec=t=>{ cur={title:t,items:[],notes:[]}; secs.push(cur); };
+    for(let i=0;i<lines.length;i++){
+      const l=lines[i].trim(); if(!l||/^[=\-_*~]{3,}$/.test(l)) continue;
+      const em=l.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/);
+      if(em){
+        if(!cur) sec("Konten");
+        const bd=l.match(/Geburtstag:?\s*(\d{1,2}\.\d{1,2}\.\d{2,4})/i)||l.match(/\b(\d{1,2}\.\d{1,2}\.\d{4})\b/);
+        const pw=l.match(/(?:Passwort|Kennwort|Password|PW):?\s*(\S+)\s*(.*)$/i);
+        cur.items.push({name:l.slice(0,em.index).replace(/[\s—–|:-]+$/,"").trim(),email:em[0],bd:bd?bd[1]:"",pw:pw?pw[1]:"",tag:pw?pw[2].trim():""});
+      } else if(/^[=\-]{3,}$/.test((lines[i+1]||"").trim())) sec(l);
+      else { if(!cur) sec("Konten"); cur.notes.push(l); }
+    }
+    return secs.filter(x=>x.items.length||x.notes.length);
+  }
+  const init=n=>(n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("")||"?").toUpperCase();
+  const kb=n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+  function render(){
+    ITEMS_=[]; const meta=document.getElementById("ktMeta");
+    document.getElementById("ktUp").textContent=REC?"Datei ersetzen":"Textdatei hochladen";
+    if(!REC){ meta.textContent=""; view.innerHTML='<div class="perk">Noch keine Datei gespeichert. Wähl eine Textdatei mit deinen Konten aus. Erkannt werden Zeilen mit einer E-Mail-Adresse, optional mit Geburtstag und Passwort. Abschnittstitel mit einer Linie aus „=“ darunter werden als Überschriften gezeigt.</div>'; return; }
+    const secs=parse(REC.text), all=secs.reduce((a,x)=>a.concat(x.items),[]);
+    meta.innerHTML="Im Browser gespeichert: "+esc(REC.name)+" ("+kb(REC.size)+", "+new Date(REC.saved).toLocaleDateString("de-DE")+") <button type=\"button\" id=\"ktRm\" style=\"padding:2px 8px;font-size:12px\">Entfernen</button>";
+    if(!all.length){ view.innerHTML='<div class="perk">In der Datei wurde keine E-Mail-Adresse gefunden. Hier der Inhalt:</div><pre class="kt-raw">'+esc(REC.text)+'</pre>'; return; }
+    const tagged=all.filter(x=>x.tag).length, q=Q.trim().toLowerCase();
+    let html='<div class="kt-top"><input id="ktQ" type="search" placeholder="Konten durchsuchen" aria-label="Konten durchsuchen" value="'+esc(Q)+'"><select id="ktF" aria-label="Filter"><option value="all"'+(F==="all"?" selected":"")+'>Alle</option><option value="tag"'+(F==="tag"?" selected":"")+'>Mit Vermerk</option><option value="none"'+(F==="none"?" selected":"")+'>Ohne Vermerk</option></select></div>'+
+      '<div class="kt-sum"><div style="--ac:#6cc3ff"><b>'+all.length+'</b>Konten</div><div style="--ac:#5fd38d"><b>'+tagged+'</b>mit Vermerk</div><div style="--ac:#e9b44c"><b>'+(all.length-tagged)+'</b>ohne Vermerk</div></div>';
+    let n=0;
+    secs.forEach(sc=>{
+      const list=sc.items.filter(x=>(F==="all"||(F==="tag"?x.tag:!x.tag))&&(!q||(x.name+" "+x.email+" "+x.bd+" "+x.tag).toLowerCase().includes(q)));
+      if(!list.length&&!(sc.notes.length&&!q&&F==="all")) return;
+      html+='<h3 class="kt-sec">'+esc(sc.title)+'</h3><div class="kt-grid">'+list.map(x=>{
+        const i=ITEMS_.push(x)-1, ac=COL[n++%COL.length], sh=SHOWN.has(i);
+        return '<article class="kt-card" style="--ac:'+ac+'"><div class="kt-head"><span class="kt-av">'+esc(init(x.name||x.email))+'</span><span>'+esc(x.name||x.email)+'</span>'+(x.tag?'<span class="kt-badge">'+esc(x.tag)+'</span>':"")+'</div>'+
+          '<div class="kt-row"><span class="l">E-Mail</span><span class="v">'+esc(x.email)+'</span><button type="button" data-cp="'+i+'" data-f="email">Kopieren</button></div>'+
+          (x.bd?'<div class="kt-row"><span class="l">Geburtstag</span><span class="v">'+esc(x.bd)+'</span></div>':"")+
+          (x.pw?'<div class="kt-row"><span class="l">Passwort</span><span class="v kt-pw">'+(sh?esc(x.pw):"•".repeat(Math.min(12,x.pw.length)))+'</span><button type="button" data-sh="'+i+'">'+(sh?"Verbergen":"Anzeigen")+'</button><button type="button" data-cp="'+i+'" data-f="pw">Kopieren</button></div>':"")+'</article>';
+      }).join("")+'</div>'+(sc.notes.length?'<p class="note">'+sc.notes.map(esc).join("<br>")+'</p>':"");
+    });
+    if(!ITEMS_.length) html+='<div class="perk">Keine Konten gefunden.</div>';
+    const keep=document.activeElement&&document.activeElement.id==="ktQ"; view.innerHTML=html;
+    if(keep){ const el=document.getElementById("ktQ"); el.focus(); el.setSelectionRange(el.value.length,el.value.length); }
+  }
+  const say=t=>{ document.getElementById("ktMsg").textContent=t; };
+  document.getElementById("ktUp").onclick=()=>document.getElementById("ktFile").click();
+  document.getElementById("ktFile").addEventListener("change",e=>{
+    const f=e.target.files[0]; if(!f) return; e.target.value="";
+    if(f.size>1048576){ say("Die Datei ist größer als 1 MB, das ist für eine Konten-Liste zu viel."); return; }
+    const r=new FileReader();
+    r.onload=()=>{ const rec={name:f.name,size:f.size,text:String(r.result),saved:Date.now()}; store.set(KEY,JSON.stringify(rec));
+      if(!store.get(KEY)){ say("Speichern im Browser hat nicht geklappt."); return; }
+      REC=rec; SHOWN.clear(); Q=""; F="all"; say("Gespeichert."); render(); };
+    r.onerror=()=>say("Die Datei konnte nicht gelesen werden.");
+    r.readAsText(f);
+  });
+  document.getElementById("ktBar").addEventListener("click",e=>{ if(e.target.id!=="ktRm") return;
+    if(!confirm("Die gespeicherte Konten-Datei aus diesem Browser löschen?")) return;
+    try{ localStorage.removeItem(KEY); }catch(x){} REC=null; SHOWN.clear(); say("Entfernt."); render(); });
+  view.addEventListener("click",async e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.sh!==undefined){ const i=+b.dataset.sh; SHOWN.has(i)?SHOWN.delete(i):SHOWN.add(i); render(); return; }
+    if(b.dataset.cp!==undefined){ const x=ITEMS_[+b.dataset.cp]; if(!x) return; const old=b.textContent;
+      try{ await navigator.clipboard.writeText(b.dataset.f==="pw"?x.pw:x.email); b.textContent="Kopiert"; }catch(err){ b.textContent="Nicht möglich"; } setTimeout(()=>{ b.textContent=old; },1200); }
+  });
+  view.addEventListener("input",e=>{ if(e.target.id==="ktQ"){ Q=e.target.value; render(); } });
+  view.addEventListener("change",e=>{ if(e.target.id==="ktF"){ F=e.target.value; render(); } });
+  window.kontenEnter=()=>{ SHOWN.clear(); say(""); render(); };
+  render();
+})(); }catch(e){ console.error("Fehler im Bereich Konten",e); }
+
 /* ---------- TODO: Button, Zahl und Rubrik ---------- */
 try{ (()=>{
   /* Claudes Todos: Verbesserungen an der Website (keine neuen Funktionen, die kommen als Ideen ins Notepad).
@@ -2073,7 +2227,9 @@ const CLAUDE_IDEAS=[
  ["i036","2026-12-02","AI-Video-Creator: pro Style eine Produktionsliste (Thema, Status, Datum), damit du siehst, welche Videos schon fertig sind."],
  ["i037","2026-12-02","AI-Video-Creator: die gespeicherten ZIPs in die Sicherung (Export/Import) aufnehmen, damit sie beim Gerätewechsel mitkommen."],
  ["i038","2026-12-02","TODO-Rubrik: eigene Todos mit Fälligkeitsdatum, die dann auch im Kalender und in der Heute-Leiste erscheinen."],
- ["i039","2026-12-02","Geld-Verlauf täglich über GitHub Actions mitschreiben (wie bei der Gym-Auslastung), damit der Verlauf auch ohne SkyBlock-Besuch wächst. Dafür müsste der Hypixel-Key als GitHub-Secret hinterlegt werden."]
+ ["i039","2026-12-02","Geld-Verlauf täglich über GitHub Actions mitschreiben (wie bei der Gym-Auslastung), damit der Verlauf auch ohne SkyBlock-Besuch wächst. Dafür müsste der Hypixel-Key als GitHub-Secret hinterlegt werden."],
+ ["i040","2026-12-02","AI-Video-Creator: Trend-Liste automatisch auffrischen (täglicher GitHub-Actions-Lauf über erlaubte Quellen wie Trend-Seiten und Feeds), statt sie von Hand zu pflegen. Dazu ein Knopf „Als neuen Style anlegen“, der aus einem Trend ein Style-Paket-Gerüst macht."],
+ ["i041","2026-12-02","Konten: Vermerke wie „Check“ direkt auf der Seite setzen und wieder entfernen, ohne die Textdatei neu hochzuladen, und Konten den Plattformen oder Spielen zuordnen."]
 ];
 let IDEA_DONE={}; try{ IDEA_DONE=JSON.parse(store.get("claude_ideas_done")||"{}"); }catch(e){}
 const ideasOpen=()=>CLAUDE_IDEAS.filter(i=>!IDEA_DONE[i[0]]).length;
