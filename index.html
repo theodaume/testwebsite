@@ -2652,5 +2652,33 @@ function scanText(text){
 })();
 
 </script>
+<!-- ===== START Führerschein-Box (zum Entfernen alles bis ENDE löschen, sonst hängt nichts daran) ===== -->
+<style>
+#fsBox{position:fixed;right:12px;top:42%;z-index:40;width:132px;box-sizing:border-box;background:#e9b44c;color:#1b1500;border-radius:10px;padding:8px 10px 10px;box-shadow:0 6px 16px rgba(0,0,0,.45);font-family:Sora,system-ui,sans-serif;font-weight:600;font-size:12px;line-height:1.3;text-align:center}
+#fsBox input{width:100%;box-sizing:border-box;margin:4px 0 6px;padding:2px 0;border:0;border-radius:6px;background:rgba(255,255,255,.4);color:#1b1500;font-family:inherit;font-weight:800;font-size:30px;line-height:1.1;text-align:center;-moz-appearance:textfield}
+#fsBox input::-webkit-outer-spin-button,#fsBox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#fsBox .fsb{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+#fsBox button{background:#1b1500;color:#e9b44c;border:0;border-radius:6px;padding:3px 7px;font:inherit;cursor:pointer}
+#fsBox button:hover,#fsBox button:focus-visible{background:#3a2d00;outline:none}
+</style>
+<div id="fsBox" aria-label="Offene Führerschein-Fragen">
+  <div id="fsT">Führerschein-Fragen offen</div>
+  <input id="fsN" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="–" aria-label="Anzahl offener Fragen">
+  <div class="fsb"><button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button></div>
+</div>
+<script>
+(()=>{ try{
+  const KEY="fs_fragen_v1", inp=document.getElementById("fsN"), lbl=document.getElementById("fsT"), box=document.getElementById("fsBox");
+  let n=null;   // bleibt über Tage hinweg erhalten, bis du die Zahl selbst änderst
+  try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Number.isFinite(s.n)) n=s.n; }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({n})); }catch(e){} };
+  const show=()=>{ inp.value=n===null?"":n; lbl.textContent=n===0?"Geschafft!":"Führerschein-Fragen offen"; };
+  const set=v=>{ n=Math.max(0,Math.min(9999,Math.round(+v)||0)); save(); show(); };
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(b) set((n||0)+Number(b.dataset.d)); });
+  inp.addEventListener("change",()=>{ if(inp.value===""){ n=null; save(); show(); } else set(inp.value); });
+  show();
+}catch(e){ console.error("Fehler in der Führerschein-Box",e); } })();
+</script>
+<!-- ===== ENDE Führerschein-Box ===== -->
 </body>
 </html>
