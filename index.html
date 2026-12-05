@@ -2661,7 +2661,7 @@ function scanText(text){
 #fsBox button{background:#1b1500;color:#e9b44c;border:0;border-radius:6px;padding:3px 7px;font:inherit;cursor:pointer}
 #fsBox button:hover,#fsBox button:focus-visible{background:#3a2d00;outline:none}
 </style>
-<div id="fsBox" aria-label="Offene Führerschein-Fragen">
+<div id="fsBox" aria-label="Offene Führerschein-Fragen" title="Jeden Tag kommen automatisch 30 Fragen dazu">
   <div id="fsT">Führerschein-Fragen offen</div>
   <input id="fsN" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="–" aria-label="Anzahl offener Fragen">
   <div class="fsb"><button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button></div>
@@ -2669,14 +2669,21 @@ function scanText(text){
 <script>
 (()=>{ try{
   const KEY="fs_fragen_v1", inp=document.getElementById("fsN"), lbl=document.getElementById("fsT"), box=document.getElementById("fsBox");
-  let n=null;   // bleibt über Tage hinweg erhalten, bis du die Zahl selbst änderst
-  try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Number.isFinite(s.n)) n=s.n; }catch(e){}
-  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({n})); }catch(e){} };
+  const PER_DAY=30;   // so viele Fragen kommen jeden Tag dazu, egal wie hoch die Zahl gerade ist
+  let n=null, d=null;   // n = offene Fragen, d = Tag, bis zu dem die täglichen Fragen schon eingerechnet sind
+  try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&Number.isFinite(s.n)) n=s.n; if(s&&typeof s.d==="string") d=s.d; }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify({n,d})); }catch(e){} };
+  const today=()=>{ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); };
+  const diff=(a,b)=>Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/864e5);
+  // Für jeden vergangenen Tag (auch wenn die Seite zwischendurch nicht offen war) kommen 30 Fragen dazu
+  const daily=()=>{ const t=today(); if(!d){ d=t; save(); return; } const k=diff(d,t); if(k===0) return;
+    if(k>0&&n!==null) n=Math.min(9999,n+PER_DAY*k); d=t; save(); show(); };
   const show=()=>{ inp.value=n===null?"":n; lbl.textContent=n===0?"Geschafft!":"Führerschein-Fragen offen"; };
   const set=v=>{ n=Math.max(0,Math.min(9999,Math.round(+v)||0)); save(); show(); };
   box.addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(b) set((n||0)+Number(b.dataset.d)); });
   inp.addEventListener("change",()=>{ if(inp.value===""){ n=null; save(); show(); } else set(inp.value); });
-  show();
+  show(); daily();
+  setInterval(daily,60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) daily(); });
 }catch(e){ console.error("Fehler in der Führerschein-Box",e); } })();
 </script>
 <!-- ===== ENDE Führerschein-Box ===== -->
