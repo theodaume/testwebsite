@@ -435,6 +435,20 @@ header #me{grid-column:3;grid-row:1;justify-self:end}
 .kt-sec{margin:22px 0 10px;font-size:18px;color:var(--gold)}
 .kt-raw{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .aiv.idea{border-style:dashed;border-top-style:dashed;background:rgba(255,255,255,.02)}
+.aiv-ideas{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start;margin:18px 0}
+.aiv-ideas-side,.aiv-ideas-main{background:var(--row);border:1px solid var(--line);border-radius:14px;padding:16px}
+.aiv-ideas-side{border-top:4px solid #b58cff;display:grid;gap:10px}
+.aiv-ideas-side h3,.aiv-ideas-main h3{margin:0 0 4px;color:#c9a9ff}
+.aiv-ideas-side p,.aiv-ideas-main p{margin:0;color:var(--mu);font-size:13px}
+.aiv-ideas-side button{text-align:left;justify-content:flex-start}
+.aiv-ideas-side button.on{border-color:#b58cff;color:#d9c5ff;background:rgba(181,140,255,.12)}
+.aiv-ideas-main{border-top:4px solid #3fd0c9}
+.aiv-prompt{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,rgba(181,140,255,.09),rgba(63,208,201,.06))}
+.aiv-prompt textarea,.aiv-note{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--tx);padding:12px;font:inherit;line-height:1.55;resize:vertical}
+.aiv-prompt textarea{min-height:290px;font:13px/1.55 ui-monospace,Consolas,monospace}
+.aiv-note{min-height:220px;margin-top:12px}
+.aiv-ideas-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:720px){.aiv-ideas{grid-template-columns:1fr}.aiv-ideas-side{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.aiv-ideas-side h3,.aiv-ideas-side p{grid-column:1/-1}}
 /* ---- TODO-Button (links oben) und TODO-Rubrik ---- */
 main{padding-top:40px}
 .todo-btn{position:fixed;top:16px;left:14px;z-index:60;display:inline-block;color:var(--mu);text-decoration:none;font:700 12px/1 Sora,system-ui,sans-serif;letter-spacing:.14em}
@@ -537,7 +551,7 @@ main{padding-top:40px}
 
 <!-- ============ BEREICH AI-VIDEO-CREATOR (Styles; neue Styles in der Liste AIV_STYLES im Skript ergänzen) ============ -->
 <section id="vAiVideo" class="hide">
-  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>AI-Video-Creator</h2><a class="btn" href="#konten" style="margin-left:auto">Konten</a></div>
+  <div class="topbar"><a class="btn" href="#home">Die Website</a><h2>AI-Video-Creator</h2><a class="btn" href="#konten" style="margin-left:auto">Konten</a><a class="btn" href="#video-ideen">Ideen</a></div>
   <p class="note" style="margin-top:0">Jeder Style ist ein eigenes Paket (ZIP). Lade das Paket in einen neuen Chat hoch und schick die Startnachricht dazu.</p>
   <div id="aivGrid" class="aiv-grid"></div>
   <h3 class="sechd" style="--ac:#e9b44c">Beliebte AI-Video-Styles <span class="k" style="font-weight:400">· Stand 02.12.2026</span></h3>
@@ -547,6 +561,26 @@ main{padding-top:40px}
   <div id="aivTrends" class="aiv-grid"></div>
   <p class="note" id="aivSrc"></p>
   <p class="note">Die ZIP-Dateien liegen nur im Speicher dieses Browsers, nicht im Repository, und sind deshalb für andere nicht abrufbar. Das gilt pro Browser und pro Web-Adresse: Auf einem anderen Gerät oder nach dem Löschen der Browserdaten wählst du die Datei einfach noch einmal aus. In die Sicherung (Export) sind sie nicht eingebaut.</p>
+</section>
+
+<!-- ============ AI-VIDEO-CREATOR: IDEEN ============ -->
+<section id="vVideoIdeen" class="hide">
+  <div class="topbar"><a class="btn" href="#ai-video">← AI-Video-Creator</a><h2>Dein Ideen-Atelier</h2></div>
+  <div class="hero" style="--tex:var(--t-amethyst);border-left-color:#b58cff;background:linear-gradient(135deg,rgba(181,140,255,.16),#17222d 65%)">
+    <h2 style="color:#c9a9ff">Gute Ideen beginnen mit einer starken Frage.</h2>
+    <p>Wähl einen Video-Style, kopier den Prompt in deine KI und sammle darunter die Ideen, die du dir merken willst. Deine Notizen werden automatisch in diesem Browser gespeichert.</p>
+  </div>
+  <div class="aiv-ideas">
+    <aside class="aiv-ideas-side"><h3>Video-Styles</h3><p>Jeder Style hat seinen eigenen Ideen-Speicher.</p><div id="aivIdeaStyles"></div></aside>
+    <div class="aiv-ideas-main">
+      <div class="k" id="aivIdeaKicker">IDEEN FINDEN &amp; SAMMELN</div>
+      <h3 id="aivIdeaTitle" style="font-size:24px;margin-top:5px">Wähl links einen Style</h3>
+      <p id="aivIdeaDesc">Der Prompt wird auf den ausgewählten Style abgestimmt.</p>
+      <div class="aiv-prompt"><label for="aivIdeaPrompt">Dein Ideen-Prompt</label><textarea id="aivIdeaPrompt" readonly></textarea><div class="aiv-ideas-bar"><span id="aivIdeaCopyMsg" class="k" aria-live="polite"></span><button type="button" id="aivIdeaCopy">Prompt kopieren</button></div></div>
+      <label for="aivIdeaNotes" style="margin-top:18px;color:var(--tx);font-size:14px">Deine besten Ideen für diesen Style<textarea id="aivIdeaNotes" class="aiv-note" placeholder="Schreib deine Ideen hier auf …"></textarea></label>
+      <div class="aiv-ideas-bar"><span id="aivIdeaSaveMsg" class="k" aria-live="polite">Wird automatisch gespeichert.</span><button type="button" id="aivIdeaClear">Notizen für diesen Style löschen</button></div>
+    </div>
+  </div>
 </section>
 
 <!-- ============ BEREICH TODO (Verbesserungen für die Website; Claudes Todos stehen in CLAUDE_TODOS im Skript) ============ -->
@@ -1458,10 +1492,10 @@ async function loadProfile(){
 function setMe(name){
   $("me").innerHTML = name ? `<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(name)}/48" onerror="this.remove()">${name}` : "Profil";
 }
-const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo",todo:"vTodo",konten:"vKonten",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
+const ROUTES={home:"vHome",gaming:"vGaming","ai-video":"vAiVideo","video-ideen":"vVideoIdeen",todo:"vTodo",konten:"vKonten",gym:"vGym",sicherung:"vBackup",kalender:"vCal",notepad:"vNotes",ki:"vKi",tagesgeld:"vTagesgeld",skyblock:"vStart","skyblock/bazaar":"vFlips","skyblock/minions":"vMinions","skyblock/profil":"vProfile"};
 let CUR_ROUTE="home";
 const OLD_ROUTES={start:"skyblock",bazaar:"skyblock/bazaar",minions:"skyblock/minions",profil:"skyblock/profil"};
-const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator",todo:"TODO",konten:"Konten",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
+const TITLES={home:"Die Website",gaming:"Gaming","ai-video":"AI-Video-Creator","video-ideen":"Video-Ideen",todo:"TODO",konten:"Konten",gym:"Gym",sicherung:"Sicherung",kalender:"Kalender",notepad:"Notepad",ki:"KI-Generatoren",tagesgeld:"Tagesgeld Hopping",skyblock:"Hypixel SkyBlock","skyblock/bazaar":"Bazaar-Flips","skyblock/minions":"Minions","skyblock/profil":"Profil"};
 /* ---------- SkyBlock-Abfragen: starten erst beim Betreten des SkyBlock-Bereichs und ruhen außerhalb ---------- */
 const SB={started:false,timers:[],t:{load:0,info:0}};
 function profileSettled(){ if(PROFILE_SETTLED) return; PROFILE_SETTLED=true; if(typeof gateRefresh==="function") gateRefresh(); }
@@ -2069,6 +2103,58 @@ try{ (()=>{
   wrap.addEventListener("click",async e=>{ const b=e.target.closest("[data-tcopy]"); if(!b) return; const i=+b.dataset.tcopy, m=wrap.querySelector('[data-tmsg="'+i+'"]');
     try{ await navigator.clipboard.writeText(TRENDS[i].p); m.textContent="Kopiert."; }catch(x){ m.textContent="Bitte den Text selbst markieren und kopieren."; } });
 })(); }catch(e){ console.error("Fehler im Bereich AI-Video-Trends",e); }
+
+/* ---------- AI-Video-Creator: Ideen-Prompts und stylebezogene Notizen ---------- */
+(()=>{
+  const styles=[
+    {id:"roblox_story",name:"Roblox Story",desc:"Story-Videos im Roblox-Look mit Figuren, Schauplätzen, Erzählstimme und wiederkehrenden Vorlagen."},
+    {id:"information",name:"Information",desc:"Kurze erklärende Lern- und Informationsvideos mit satisfying Animationen, Figuren, Soundeffekten und Untertiteln."},
+    {id:"week_cow_makeup",name:"Cow Makeup",desc:"Transformationsvideo mit Kuh-inspiriertem Make-up, passendem Sound und klar erkennbarem Vorher-Nachher-Moment."},
+    {id:"week_sampagne_elevator",name:"365 Sampagne Elevator",desc:"Kurzvideo-Vorlage mit Aufzug-Szene, passendem Outfit-Wechsel und synchronisiertem Übergang."},
+    {id:"week_kung_fu_turkey",name:"Kung Fu Turkey",desc:"Humorvolle Action-Szene mit einem Truthahn als Kung-Fu-Figur und übertriebener Choreografie."},
+    {id:"week_gobble_gobble_dance",name:"Gobble Gobble Dance",desc:"Einfacher, wiederholbarer Tanz mit Truthahn-Motiv und klarer Bewegung passend zum Sound."},
+    {id:"week_drunk_santa",name:"Drunk Santa",desc:"Überzeichnete Weihnachtsmann-Szene mit chaotischem, komödiantischem Timing."},
+    {id:"week_ai_santa",name:"AI Santa",desc:"KI-generierte Weihnachtsmann-Szene mit überraschendem visuellen Twist oder Mini-Story."},
+    {id:"week_bicep_heart",name:"Bicep Heart",desc:"Kurzer Fitness- oder Tanz-Gag, bei dem eine Armbewegung eine Herzform nachstellt."},
+    {id:"trend_italian_brainrot",name:"Italian Brainrot",desc:"Absurde Mischwesen und Fantasiefiguren mit eigenwilligem Namen und wiedererkennbarer Serienwelt."},
+    {id:"trend_video_essay",name:"Video-Essay / Erklärstil",desc:"Dichte Erklärvideos mit Erzählstimme, Karten, Einblendungen und regelmäßig wechselnden Bildern."},
+    {id:"trend_brainrot_edits",name:"Brainrot-Edits",desc:"Schnelle Edits mit mehreren Bildebenen, Gameplay-Schleifen, auffälligen Untertiteln und hoher Schnittfrequenz."},
+    {id:"trend_what_if",name:"Surreale Was-wäre-wenn-Szenen",desc:"Absurde Gedankenspiele, inszeniert wie eine ernsthafte, fotorealistische Dokumentation."},
+    {id:"trend_documentary",name:"Dokumentar- und Kino-Look",desc:"Atmosphärische, filmische Kamerafahrten und dokumentarische B-Roll."},
+    {id:"trend_anime",name:"Anime-Szenen",desc:"Handgemalte Anime-Alltagsszenen mit sanfter Bewegung und stimmungsvollen Hintergründen."},
+    {id:"trend_clay",name:"Knetanimation",desc:"Stop-Motion-Szenen aus Knete mit sichtbarer Textur und charmanten Unvollkommenheiten."},
+    {id:"trend_talking_objects",name:"Sprechende Gegenstände",desc:"Alltagsgegenstände mit Persönlichkeit, die direkt zur Kamera sprechen."},
+    {id:"trend_lofi",name:"Lo-fi-Schleifen",desc:"Gemütliche, nahtlos wiederholbare Szenen mit ruhiger Bewegung und Lo-fi-Stimmung."},
+    {id:"trend_ugc",name:"KI-Creator / UGC",desc:"Authentisch wirkende Creator-Videos und Produkt-Reviews im Handy-Look."}
+  ];
+  const list=document.getElementById("aivIdeaStyles"), field=document.getElementById("aivIdeaNotes");
+  if(!list||!field)return;
+  let selected=styles[0].id;
+  const promptFor=s=>`Du bist ein erfahrener Creative Strategist für Kurzvideos. Entwickle für den Video-Style „${s.name}“ (${s.desc}) originelle, konkrete und teilbare Videoideen.\n\nNutze aktuelle Trends und Beispiele nur, wenn du tatsächlich Zugriff auf aktuelle Websuche oder aktuelle Trenddaten hast. Wenn nicht, sag das kurz und erfinde keine Trendzahlen oder angeblich viralen Beispiele. Niemand kann Viralität garantieren: bewerte deshalb transparent das Potenzial statt Erfolg zu versprechen.\n\nLiefere 12 Ideen, sortiert nach erwartetem Potenzial für Aufmerksamkeit, Wiedergabe bis zum Ende, Teilen und Kommentaren. Jede Idee soll enthalten:\n1. Einen kurzen Titel und den konkreten Aufhänger in den ersten 2 Sekunden.\n2. Den Ablauf als kurze Szenenfolge für ein 15–45-Sekunden-Video.\n3. Warum die Idee neugierig macht oder zum Teilen einlädt.\n4. Eine passende Caption und einen Kommentar-Aufruf.\n5. Aufwand (niedrig / mittel / hoch) und eine einfache Variante für den Einstieg.\n\nAchte auf neue Blickwinkel statt austauschbarer Trends, eine klare Zielgruppe und eine wiedererkennbare Serienmöglichkeit. Keine fremden Videos kopieren, keine falschen Tatsachen behaupten und keine Engagement-Bait-Versprechen. Schließe mit den drei stärksten Ideen und begründe die Reihenfolge kurz.`;
+  function choose(id){
+    const s=styles.find(x=>x.id===id); if(!s)return; selected=id;
+    list.querySelectorAll("button[data-style]").forEach(b=>b.classList.toggle("on",b.dataset.style===id));
+    document.getElementById("aivIdeaTitle").textContent=s.name;
+    document.getElementById("aivIdeaDesc").textContent=s.desc;
+    document.getElementById("aivIdeaPrompt").value=promptFor(s);
+    field.value=store.get("aiv_ideas_"+id);
+    document.getElementById("aivIdeaSaveMsg").textContent="Wird automatisch in diesem Browser gespeichert.";
+    document.getElementById("aivIdeaCopyMsg").textContent="";
+  }
+  list.innerHTML=styles.map(s=>`<button type="button" data-style="${s.id}">${s.name}</button>`).join("");
+  list.addEventListener("click",e=>{const b=e.target.closest("button[data-style]");if(b)choose(b.dataset.style);});
+  field.addEventListener("input",()=>{store.set("aiv_ideas_"+selected,field.value);document.getElementById("aivIdeaSaveMsg").textContent="Gespeichert ✓";});
+  document.getElementById("aivIdeaCopy").addEventListener("click",async()=>{
+    const msg=document.getElementById("aivIdeaCopyMsg");
+    try{await navigator.clipboard.writeText(document.getElementById("aivIdeaPrompt").value);msg.textContent="Prompt kopiert.";}
+    catch(e){const p=document.getElementById("aivIdeaPrompt");p.focus();p.select();msg.textContent="Markiert – zum Kopieren Strg+C drücken.";}
+  });
+  document.getElementById("aivIdeaClear").addEventListener("click",()=>{
+    if(!field.value||!confirm("Alle gespeicherten Ideen für diesen Style löschen?"))return;
+    field.value="";store.set("aiv_ideas_"+selected,"");document.getElementById("aivIdeaSaveMsg").textContent="Notizen gelöscht.";
+  });
+  choose(selected);
+})();
 
 /* ---------- Konten: Textdatei nur im Browser-Speicher, schön angezeigt ---------- */
 try{ (()=>{
