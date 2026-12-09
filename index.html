@@ -2130,7 +2130,7 @@ try{ (()=>{
   const list=document.getElementById("aivIdeaStyles"), field=document.getElementById("aivIdeaNotes");
   if(!list||!field)return;
   let selected=styles[0].id;
-  const promptFor=s=>`Du bist ein erfahrener Creative Strategist für Kurzvideos. Entwickle für den Video-Style „${s.name}“ (${s.desc}) originelle, konkrete und teilbare Videoideen.\n\nNutze aktuelle Trends und Beispiele nur, wenn du tatsächlich Zugriff auf aktuelle Websuche oder aktuelle Trenddaten hast. Wenn nicht, sag das kurz und erfinde keine Trendzahlen oder angeblich viralen Beispiele. Niemand kann Viralität garantieren: bewerte deshalb transparent das Potenzial statt Erfolg zu versprechen.\n\nLiefere 12 Ideen, sortiert nach erwartetem Potenzial für Aufmerksamkeit, Wiedergabe bis zum Ende, Teilen und Kommentaren. Jede Idee soll enthalten:\n1. Einen kurzen Titel und den konkreten Aufhänger in den ersten 2 Sekunden.\n2. Den Ablauf als kurze Szenenfolge für ein 15–45-Sekunden-Video.\n3. Warum die Idee neugierig macht oder zum Teilen einlädt.\n4. Eine passende Caption und einen Kommentar-Aufruf.\n5. Aufwand (niedrig / mittel / hoch) und eine einfache Variante für den Einstieg.\n\nAchte auf neue Blickwinkel statt austauschbarer Trends, eine klare Zielgruppe und eine wiedererkennbare Serienmöglichkeit. Keine fremden Videos kopieren, keine falschen Tatsachen behaupten und keine Engagement-Bait-Versprechen. Schließe mit den drei stärksten Ideen und begründe die Reihenfolge kurz.`;
+  const promptFor=s=>`Liste mir die 10 momentan viralsten Themen für den Video-Style „${s.name}“ auf.`;
   function choose(id){
     const s=styles.find(x=>x.id===id); if(!s)return; selected=id;
     list.querySelectorAll("button[data-style]").forEach(b=>b.classList.toggle("on",b.dataset.style===id));
